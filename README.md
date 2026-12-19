@@ -2,7 +2,9 @@
 
 Toshkent shahrida e-auksion.uz orqali savdoga chiqarilgan 130 ta davlat aktivi bo'yicha grafik pasportlar. Sahifaning tepasida «Aviasozlar saroyi» startap-kampus konsepsiyasi joylashgan.
 
-**Ko'rish:** `index.html` faylini yuklab oling va Chrome, Edge yoki Safari'da oching. Suratlar va xaritalar fayl ichiga joylangan, shuning uchun internetsiz ham ishlaydi (hajmi ~43 MB).
+**Ochiq havola:** https://noderofcb-pixel.github.io/toshkent-lotlar-pasport/
+
+Saytdagi lot suratlari va xaritalar e-auksion.uz va Yandex'dan internet orqali yuklanadi. Startap-kampus rasmlari `campus_img/` papkasida.
 
 ## Sahifa tarkibi
 
@@ -34,7 +36,8 @@ Masofalar to'g'ri chiziq bo'yicha hisoblangan. Piyoda yurish vaqti taxminiy: mas
 ## Qayta yig'ish
 
 ```bash
-python3 src/build.py
+WEB=1 OUT=index.html python3 src/build.py   # sayt versiyasi
+python3 src/build.py                      # internetsiz versiya (src/emb/ kerak)
 ```
 
 Skript `src/template.html` va `src/data/` asosida `index.html` faylini yaratadi.
@@ -46,10 +49,10 @@ Skript `src/template.html` va `src/data/` asosida `index.html` faylini yaratadi.
 ## Tuzilma
 
 ```
-index.html            tayyor sahifa (rasmlar ichida)
+index.html            tayyor sahifa (GitHub Pages)
+campus_img/           startap-kampus rasmlari
 src/build.py          sahifani yig'uvchi skript
 src/template.html     dizayn va interaktivlik (HTML/CSS/JS)
 src/campus.py         startap-kampus bo'limi
-src/campus_img/       taqdimotdan olingan vizualizatsiya va rejalar
 src/data/             lotlar, savdo holati, metro va OTM ma'lumotlari
 ```
