@@ -15,6 +15,8 @@ UPD = "19.12.2026, 17:40"
 E = html.escape
 IC_M = '<svg class="i" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.6 11V5.2l3.4 4 3.4-4V11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>'
 IC_U = '<svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M1 6l7-3.5L15 6 8 9.5z" fill="currentColor"/><path d="M4 7.6v3.2c0 .9 1.8 2 4 2s4-1.1 4-2V7.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M14.2 6.4v4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>'
+IC_B = '<svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 14V3.2L8 1.5v12.5M8 5.5l5.5 1.6V14M1 14h14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M4.6 5h1.4M4.6 7.5h1.4M4.6 10h1.4M10 8.6h1.4M10 11h1.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>'
+IC_L = '<svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 11.5 5 4l4.5 3 5-2.5-2 8.5H3z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>'
 IC_C = '<svg class="i" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5.2c0-.8.6-1.4 1.4-1.4h1.8l1-1.4h3.6l1 1.4h1.8c.8 0 1.4.6 1.4 1.4v6.4c0 .8-.6 1.4-1.4 1.4H3.4c-.8 0-1.4-.6-1.4-1.4z" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="8" cy="8.3" r="2.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>'
 
 
@@ -161,10 +163,11 @@ for l in L:
     gm, gml = grade(l['md'], 'm'); gu, gul = grade(l['ud'], 'u')
     url = f"https://e-auksion.uz/lot-view?lot_id={l['lot']}"
     ymap = f"https://yandex.uz/maps/?ll={l['lon']:.6f},{l['lat']:.6f}&z=17&pt={l['lon']:.6f},{l['lat']:.6f}"
-    cards.append(f'''<a class="card" href="#lot-{l['lot']}" data-d="{E(l['district'])}" data-s="{E((l['addr']+' '+l['name']+' '+l['lot']).lower())}" data-p="{l['price']}" data-m="{l['md']}" data-u="{l['ud']}" data-n="{l['n']}" data-st="{stc_}|{E(stl)}">
+    cards.append(f'''<a class="card" href="#lot-{l['lot']}" data-d="{E(l['district'])}" data-s="{E((l['addr']+' '+l['name']+' '+l['lot']).lower())}" data-p="{l['price']}" data-m="{l['md']}" data-u="{l['ud']}" data-n="{l['n']}" data-sq="{l['sqm'] or 0}" data-ga="{l['ga'] or 0}" data-st="{stc_}|{E(stl)}">
 <div class="cimg"><img class="cimgsrc" data-from="lot-{l['lot']}" alt=""><span class="cno">№{l['n']}</span><span class="cst {stc_}">{E(stl)}</span><span class="cph">{IC_C} {len(imgs)}</span></div>
 <div class="cb"><div class="cd">{E(l['district'])}</div><div class="ca">{E(l['addr'])}</div>
 <div class="cp">{fnum(l['price'],1)} <small>mln so'm</small></div>
+<div class="ca2"><span class="ar" title="Bino-inshootlar umumiy maydoni">{IC_B} {fnum(l['sqm']) + ' m²' if l['sqm'] else '—'}</span><span class="ar" title="Yer uchastkasi maydoni">{IC_L} {fnum(l['ga'],2) + ' ga'}</span></div>
 <div class="ct"><span class="t m {gm}">{IC_M} {dist(l['md'])}</span><span class="t u {gu}">{IC_U} {dist(l['ud'])}</span></div></div></a>''')
     passports.append(f'''<article class="pp" id="lot-{l['lot']}" data-d="{E(l['district'])}">
 <div class="pstat {stc_}"><span class="sp {stc_}">{E(stl)}</span><span>Savdo sanasi: <b>{s['start']}</b></span><span>Ariza muddati: <b>{s['end']}</b></span><span>Ko'rishlar: <b>{fnum(s['vc'])}</b></span><span class="upd">Holat {UPD} holatiga</span></div>

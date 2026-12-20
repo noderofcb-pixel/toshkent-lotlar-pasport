@@ -95,11 +95,11 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radiu
 .flt .wrap{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding-top:12px;padding-bottom:12px}
 .flt input,.flt select{font:inherit;font-size:14px;height:36px;padding:0 14px;border:0;border-radius:10px;background:var(--fill);color:var(--ink);appearance:none;-webkit-appearance:none}
 .flt select{padding-right:30px;background-image:linear-gradient(45deg,transparent 50%,#86868B 50%),linear-gradient(135deg,#86868B 50%,transparent 50%);background-position:calc(100% - 15px) 15px,calc(100% - 10px) 15px;background-size:5px 5px;background-repeat:no-repeat}
-.flt input{flex:1;min-width:160px}.flt select{max-width:190px}
+.flt input{flex:1;min-width:120px}.flt select{max-width:150px}
 .seg{display:inline-flex;background:var(--fill);border-radius:10px;padding:2px;gap:2px}
-.seg button{font:inherit;font-size:13px;font-weight:500;border:0;background:transparent;color:var(--ink);padding:0 12px;height:32px;border-radius:8px;cursor:pointer;transition:background .2s var(--ease),box-shadow .2s var(--ease)}
+.seg button{font:inherit;font-size:13px;font-weight:500;border:0;background:transparent;color:var(--ink);padding:0 10px;height:32px;border-radius:8px;cursor:pointer;transition:background .2s var(--ease),box-shadow .2s var(--ease)}
 .seg button.on{background:#fff;box-shadow:0 1px 1px rgba(0,0,0,.04),0 3px 8px rgba(0,0,0,.12);font-weight:600}
-.cnt{color:var(--mute);font-size:13px;margin-left:auto;font-variant-numeric:tabular-nums}
+.cnt{color:var(--mute);font-size:13px;margin-left:0;font-variant-numeric:tabular-nums}
 .btn{font:inherit;font-size:14px;font-weight:500;height:36px;padding:0 18px;border-radius:999px;border:0;background:var(--blue);color:#fff;cursor:pointer;transition:transform .16s var(--ease),background .16s ease}
 .btn:active,.seg button:active{transform:scale(.97)}
 @media (hover:hover) and (pointer:fine){.btn:hover{background:#0077ED}}
@@ -118,6 +118,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border:0;border-radiu
 .ca{font-size:15px;margin:3px 0 10px;min-height:44px;line-height:1.4;letter-spacing:-.01em}
 .cp{font-size:22px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.cp small{font-size:13px;font-weight:500;color:var(--mute);letter-spacing:0}
 .ct{display:flex;gap:6px;margin-top:10px}
+.ca2{display:flex;gap:14px;margin-top:8px;font-size:13.5px;color:var(--ink2);font-variant-numeric:tabular-nums}.ca2 .ar{display:inline-flex;align-items:center;gap:5px}.ca2 .i{color:var(--mute)}
 .t{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--fill2);color:var(--ink2);font-variant-numeric:tabular-nums}
 .t.a{background:var(--green-bg);color:var(--green)}.t.b{background:#E8F0FD;color:var(--blue-ink)}.t.c{background:var(--orange-bg);color:var(--orange)}.t.d{background:var(--red-bg);color:var(--red)}
 h2.sec{font-size:40px;font-weight:700;letter-spacing:-.025em;margin:8px 0 24px}
@@ -239,10 +240,10 @@ figcaption{font-size:12px;color:var(--mute2);padding:8px 2px 0}
 <input id="q" type="search" placeholder="Manzil, lot raqami yoki obyekt nomi bo'yicha qidirish">
 <select id="d"><option value="">Barcha tumanlar</option>%%OPTS%%</select>
 <select id="h"><option value="">Barcha holatlar</option>%%STOPTS%%</select>
-<select id="s" class="hidden" aria-hidden="true" tabindex="-1"><option value="u" selected>u</option><option value="m">m</option><option value="p">p</option><option value="n">n</option></select>
-<div class="seg" role="tablist" aria-label="Saralash"><button type="button" data-v="u" class="on" role="tab" aria-selected="true">OTMga yaqin</button><button type="button" data-v="m" role="tab">Metroga yaqin</button><button type="button" data-v="p" role="tab">Qiymat</button><button type="button" data-v="n" role="tab">T/r</button></div>
+<select id="s" class="hidden" aria-hidden="true" tabindex="-1"><option value="u" selected>u</option><option value="m">m</option><option value="p">p</option><option value="sq">sq</option><option value="ga">ga</option><option value="n">n</option></select>
+<div class="seg" role="tablist" aria-label="Saralash"><button type="button" data-v="u" class="on" role="tab" aria-selected="true">OTMga yaqin</button><button type="button" data-v="m" role="tab">Metroga yaqin</button><button type="button" data-v="p" role="tab">Qiymat</button><button type="button" data-v="sq" role="tab">Bino maydoni</button><button type="button" data-v="ga" role="tab">Yer maydoni</button><button type="button" data-v="n" role="tab">T/r</button></div>
 <span class="cnt" id="c"></span>
-<button id="pr" class="btn">Chop etish / PDF</button>
+<button id="pr" class="btn">PDF</button>
 </div></div>
 
 <div class="wrap">
@@ -255,7 +256,7 @@ const h=document.getElementById('h'),q=document.getElementById('q'),d=document.g
 const cards=[...g.children], pps=[...document.querySelectorAll('.pp')], box=document.getElementById('pps');
 function run(){const t=q.value.trim().toLowerCase(),dv=d.value;let n=0;const show=new Set();
 cards.forEach(e=>{const ok=(!h.value||e.dataset.st===h.value)&&(!dv||e.dataset.d===dv)&&(!t||e.dataset.s.includes(t));e.classList.toggle('hidden',!ok);if(ok){n++;show.add(e.getAttribute('href').slice(1))}});
-const k=s.value,key=e=>k==='p'?-e.dataset.p:k==='m'?+e.dataset.m:k==='u'?+e.dataset.u:+e.dataset.n;
+const k=s.value,key=e=>k==='sq'?-e.dataset.sq:k==='ga'?-e.dataset.ga:k==='p'?-e.dataset.p:k==='m'?+e.dataset.m:k==='u'?+e.dataset.u:+e.dataset.n;
 const sorted=cards.slice().sort((a,b)=>key(a)-key(b));sorted.forEach(e=>g.appendChild(e));
 const order=sorted.map(e=>e.getAttribute('href').slice(1));const byId=Object.fromEntries(pps.map(p=>[p.id,p]));
 order.forEach(id=>{const p=byId[id];p.classList.toggle('hidden',!show.has(id));box.appendChild(p)});
@@ -271,7 +272,7 @@ document.querySelectorAll('.seg button').forEach(bt=>bt.onclick=()=>{s.value=bt.
 run();
 document.getElementById('pr').onclick=async function(){const b=this,imgs=[...document.querySelectorAll('.pp:not(.hidden) img')];b.textContent='Rasmlar yuklanmoqda…';
 await Promise.race([Promise.all(imgs.map(i=>{i.loading='eager';return i.complete?0:new Promise(r=>{i.onload=i.onerror=r})})),new Promise(r=>setTimeout(r,30000))]);
-b.textContent='Chop etish / PDF';window.print();};
+b.textContent="PDF";window.print();};
 
 // card covers reuse the passport photo (no duplicate data in the file)
 document.querySelectorAll('img.cimgsrc').forEach(im=>{const m=document.querySelector('#'+im.dataset.from+' .main');if(m)im.src=m.getAttribute('src');});
