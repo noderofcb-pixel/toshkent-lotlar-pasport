@@ -201,6 +201,28 @@ figcaption{font-size:12px;color:var(--mute2);padding:8px 2px 0}
  .pp.hidden{display:none!important}
 }
 %%CAMPUSCSS%%
+
+/* PASPORT_11 */
+.xs{margin-top:36px}.xhd{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:14px}
+.xhd h2{font-size:28px;letter-spacing:-.02em;margin:2px 0 0}.xhd h2 span{color:var(--mute);font-weight:500}
+.xg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(272px,1fr);gap:14px;overflow-x:auto;padding:4px 2px 14px;scroll-snap-type:x mandatory}
+.xc{scroll-snap-align:start;display:block;background:var(--card);border-radius:var(--r-md);overflow:hidden;color:var(--ink);box-shadow:var(--sh1);transition:transform .25s var(--ease),box-shadow .25s var(--ease)}
+@media (hover:hover){.xc:hover{transform:translateY(-3px);box-shadow:var(--sh2)}}
+.xi{position:relative;aspect-ratio:3/2;background:#E8E8ED}.xi img{width:100%;height:100%;object-fit:cover;display:block}.xi .cst{position:absolute;right:12px;top:12px}
+.xb{padding:12px 14px 14px}.xk{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:8px 0}.xk b{color:var(--ink);font-variant-numeric:tabular-nums}
+.xm{display:flex;gap:6px}.xh{font-size:12px;color:var(--mute);margin-top:8px;line-height:1.35}
+.cm{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap}.cm.y{background:var(--green-bg);color:var(--green)}.cm.n{background:var(--fill);color:var(--mute);text-decoration:line-through}
+.cpx{position:absolute;left:12px;bottom:12px;background:var(--blue,#0071E3);color:#fff;font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:999px}
+.chip{font:inherit;font-size:13px;font-weight:500;height:32px;padding:0 12px;border-radius:999px;border:.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;transition:background .2s var(--ease)}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}.chip:active{transform:scale(.97)}
+.pxb{margin:18px 0 0;padding:18px;border-radius:var(--r-md);background:#F5F5F7}
+.pxh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}.pxh h3{margin:0;font-size:17px}.pxh span{font-size:12px;color:var(--mute)}
+.pxw{margin:0 0 10px;padding:8px 12px;border-radius:10px;background:#FFF4E5;color:#8A4B00;font-size:13px}
+.pxg2{display:grid;grid-template-columns:1.25fr 1fr;gap:18px;align-items:start}.pxg2 .spec td{font-weight:500;line-height:1.4}
+.pxm{margin:0}.pxm img{width:100%;border-radius:12px;display:block;cursor:zoom-in}.pxm figcaption{font-size:12px;color:var(--mute);margin-top:6px}
+.pxs{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:14px}.pxs img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:10px;cursor:zoom-in;display:block}
+@media (max-width:760px){.pxg2{grid-template-columns:1fr}.pxs{grid-template-columns:repeat(3,1fr)}.xhd{flex-direction:column;align-items:flex-start}}
+@media print{.xs,.chip,.pxb{display:none!important}}
 </style>
 </head>
 <body id="top">
@@ -236,12 +258,14 @@ figcaption{font-size:12px;color:var(--mute2);padding:8px 2px 0}
 <div class="box dbox"><h3>Tumanlar kesimida boshlang'ich qiymat, mlrd so'm</h3><div class="dgrid">%%DROWS%%</div></div>
 </div>
 
+%%SHOWCASE%%
 <div class="flt"><div class="wrap">
 <input id="q" type="search" placeholder="Manzil, lot raqami yoki obyekt nomi bo'yicha qidirish">
 <select id="d"><option value="">Barcha tumanlar</option>%%OPTS%%</select>
 <select id="h"><option value="">Barcha holatlar</option>%%STOPTS%%</select>
 <select id="s" class="hidden" aria-hidden="true" tabindex="-1"><option value="u" selected>u</option><option value="m">m</option><option value="p">p</option><option value="sq">sq</option><option value="ga">ga</option><option value="n">n</option></select>
 <div class="seg" role="tablist" aria-label="Saralash"><button type="button" data-v="u" class="on" role="tab" aria-selected="true">OTMga yaqin</button><button type="button" data-v="m" role="tab">Metroga yaqin</button><button type="button" data-v="p" role="tab">Qiymat</button><button type="button" data-v="sq" role="tab">Bino maydoni</button><button type="button" data-v="ga" role="tab">Yer maydoni</button><button type="button" data-v="n" role="tab">T/r</button></div>
+<button type="button" class="chip" id="ppf" aria-pressed="false">Pasportli</button>
 <span class="cnt" id="c"></span>
 <button id="pr" class="btn">PDF</button>
 </div></div>
@@ -253,9 +277,9 @@ figcaption{font-size:12px;color:var(--mute2);padding:8px 2px 0}
 </div>
 <script>
 const h=document.getElementById('h'),q=document.getElementById('q'),d=document.getElementById('d'),s=document.getElementById('s'),g=document.getElementById('g'),c=document.getElementById('c');
-const cards=[...g.children], pps=[...document.querySelectorAll('.pp')], box=document.getElementById('pps');
+let ppOn=false;const cards=[...g.children], pps=[...document.querySelectorAll('.pp')], box=document.getElementById('pps');
 function run(){const t=q.value.trim().toLowerCase(),dv=d.value;let n=0;const show=new Set();
-cards.forEach(e=>{const ok=(!h.value||e.dataset.st===h.value)&&(!dv||e.dataset.d===dv)&&(!t||e.dataset.s.includes(t));e.classList.toggle('hidden',!ok);if(ok){n++;show.add(e.getAttribute('href').slice(1))}});
+cards.forEach(e=>{const ok=(!ppOn||e.dataset.pp==='1')&&(!h.value||e.dataset.st===h.value)&&(!dv||e.dataset.d===dv)&&(!t||e.dataset.s.includes(t));e.classList.toggle('hidden',!ok);if(ok){n++;show.add(e.getAttribute('href').slice(1))}});
 const k=s.value,key=e=>k==='sq'?-e.dataset.sq:k==='ga'?-e.dataset.ga:k==='p'?-e.dataset.p:k==='m'?+e.dataset.m:k==='u'?+e.dataset.u:+e.dataset.n;
 const sorted=cards.slice().sort((a,b)=>key(a)-key(b));sorted.forEach(e=>g.appendChild(e));
 const order=sorted.map(e=>e.getAttribute('href').slice(1));const byId=Object.fromEntries(pps.map(p=>[p.id,p]));
@@ -269,6 +293,11 @@ document.querySelectorAll('.ld').forEach(x=>x.onclick=()=>{d.value=(d.value===x.
 document.querySelectorAll('.acc .srow').forEach(btn=>btn.onclick=()=>{const a=btn.parentElement;h.value=(h.value===a.dataset.st)?'':a.dataset.st;run();});
 const op=document.getElementById('op'),opv=document.getElementById('opv'),bm=document.getElementById('bm');op.oninput=()=>{bm.style.opacity=(1-op.value/100);opv.textContent=op.value+'%';};
 document.querySelectorAll('.seg button').forEach(bt=>bt.onclick=()=>{s.value=bt.dataset.v;document.querySelectorAll('.seg button').forEach(x=>{x.classList.toggle('on',x===bt);x.setAttribute('aria-selected',x===bt)});run();});
+const ppf=document.getElementById('ppf'),pxf=document.getElementById('pxf');
+function setPP(v){ppOn=v;ppf.classList.toggle('on',v);ppf.setAttribute('aria-pressed',v);if(pxf)pxf.textContent=v?"Barcha lotlarni ko'rsatish":"Faqat shularni ko'rsatish";run();}
+ppf.onclick=()=>setPP(!ppOn);
+if(pxf)pxf.onclick=()=>{setPP(!ppOn);if(ppOn)document.getElementById('lots').scrollIntoView({behavior:'smooth'});};
+document.querySelectorAll('.xc').forEach(a=>a.addEventListener('click',()=>{const p=document.getElementById('lot-'+a.dataset.lot);if(p&&p.classList.contains('hidden')){q.value='';d.value='';h.value='';run();}}));
 run();
 document.getElementById('pr').onclick=async function(){const b=this,imgs=[...document.querySelectorAll('.pp:not(.hidden) img')];b.textContent='Rasmlar yuklanmoqda…';
 await Promise.race([Promise.all(imgs.map(i=>{i.loading='eager';return i.complete?0:new Promise(r=>{i.onload=i.onerror=r})})),new Promise(r=>setTimeout(r,30000))]);
@@ -291,6 +320,8 @@ function setSrc(el,online,local){if(!online||online===local){el.src=local;return
 document.querySelectorAll('.gal').forEach(g=>{const imgs=JSON.parse(g.dataset.imgs),m=g.querySelector('.main'),locs=[...g.querySelectorAll('.thumbs img')].map((x,i)=>i===0?m.getAttribute('src'):x.getAttribute('src')),c=g.querySelector('.gcnt');let cur=0;
  g.querySelectorAll('.thumbs img').forEach(t=>t.onclick=()=>{cur=+t.dataset.i;setSrc(m,imgs[cur],locs[cur]);c.textContent=(cur+1)+' / '+imgs.length;g.querySelectorAll('.thumbs img').forEach(x=>x.classList.toggle('on',x===t));});
  m.onclick=()=>{G=imgs;GL=locs;gi=cur;show();lb.classList.add('on');};});
+document.querySelectorAll('.pxs').forEach(st=>{const a=[...st.querySelectorAll('img')].map(x=>x.getAttribute('src'));st.querySelectorAll('img').forEach(im=>im.onclick=()=>{G=a;GL=a;gi=+im.dataset.i;show();lb.classList.add('on');});});
+document.querySelectorAll('.pxm img').forEach(im=>im.onclick=()=>{G=[im.src];GL=G;gi=0;show();lb.classList.add('on');});
 %%CAMPUSJS%%
 </script>
 </body>

@@ -9,6 +9,14 @@ WEB = bool(os.environ.get('WEB'))
 MAPS = json.load(open('emb/lotlar_xaritalar.json')) if os.path.exists('emb/lotlar_xaritalar.json') and not WEB else {}
 PH = json.load(open('emb/lotlar_suratlar.json')) if os.path.exists('emb/lotlar_suratlar.json') and not WEB else {}
 def mp(u): return MAPS.get(u, u)
+PX = json.load(open('data/pptx_pasport.json')) if os.path.exists('data/pptx_pasport.json') else {}
+import base64
+def pimg(f):
+    if WEB: return 'pptx_img/' + f
+    return 'data:image/jpeg;base64,' + base64.b64encode(open(os.path.join(HERE, '..', 'pptx_img', f), 'rb').read()).decode()
+PXI = {f: pimg(f) for v in PX.values() for f in v['photos'] + [v['map']]}
+def comm(v):
+    return ''.join(f'<span class="cm {"y" if on else "n"}">{nm}</span>' for nm, on in (("Suv", v['water']), ("Gaz", v['gas']), ("Elektr", v['elec'])))
 STM = {32:("Sotilmadi","no"),2:("Arizalar qabul qilinmoqda","open"),12:("Auksion yakunlandi","done"),19:("Natijalar rasmiylashtirilmoqda","done"),46:("Balansda saqlovchi imzosi kutilmoqda","done")}
 UPD = "19.12.2026, 17:40"
 
@@ -160,11 +168,27 @@ for l in L:
     ph = PH.get(l['lot'], {}); loc = [(ph.get('m') if i == 0 else None) or (ph.get('t') or [None]*len(imgs))[i] or imgs[i] for i in range(len(imgs))] if ph else imgs
     thumbs_src = [(ph.get('t') or [None]*len(imgs))[i] or imgs[i] for i in range(len(imgs))] if ph else imgs
     ppsqm = (l['price'] * 1e6 / l['sqm']) if l['sqm'] else None
+    px = PX.get(l['lot'])
+    pxblock = ''
+    if px:
+        allp = [PXI[f] for f in px['photos']]
+        warn = f'<p class="pxw">⚠ {E(px["warn"])}</p>' if px.get('warn') else ''
+        pxblock = f'''<section class="pxb noprint"><div class="pxh"><h3>Obyekt pasporti</h3><span>«ПАСПОРТ_11» taqdimoti ma'lumotlari</span></div>{warn}
+<div class="pxg2"><table class="spec"><tr><th>Obyekt turi</th><td>{E(px['type'])}</td></tr>
+<tr><th>Balansda saqlovchi</th><td>{E(px['holder'])}</td></tr>
+<tr><th>Yuqori turuvchi</th><td>{E(px['superior'])}</td></tr>
+<tr><th>Yer / bino maydoni</th><td>{fnum(px['ga'],4)} ga · {fnum(px['sqm'])} m²</td></tr>
+<tr><th>Bo'sh turgan yer / bino</th><td>— / —</td></tr>
+<tr><th>Kommunikatsiyalar</th><td>{comm(px)}</td></tr>
+<tr><th>Xususiylashtirish shakli</th><td>{E(px['privat'])}</td></tr>
+<tr><th>Savdoga chiqarish asosi</th><td>{E(px['basis'])}</td></tr></table>
+<figure class="pxm"><img loading="lazy" src="{PXI[px['map']]}" alt="Obyektning sun'iy yo'ldosh xaritasi" data-big="1"><figcaption>Taqdimotdagi xarita (Google)</figcaption></figure></div>
+<div class="pxs">{''.join(f'<img loading="lazy" src="{u}" alt="Bino surati {i+1}" data-i="{i}">' for i,u in enumerate(allp))}</div></section>'''
     gm, gml = grade(l['md'], 'm'); gu, gul = grade(l['ud'], 'u')
     url = f"https://e-auksion.uz/lot-view?lot_id={l['lot']}"
     ymap = f"https://yandex.uz/maps/?ll={l['lon']:.6f},{l['lat']:.6f}&z=17&pt={l['lon']:.6f},{l['lat']:.6f}"
-    cards.append(f'''<a class="card" href="#lot-{l['lot']}" data-d="{E(l['district'])}" data-s="{E((l['addr']+' '+l['name']+' '+l['lot']).lower())}" data-p="{l['price']}" data-m="{l['md']}" data-u="{l['ud']}" data-n="{l['n']}" data-sq="{l['sqm'] or 0}" data-ga="{l['ga'] or 0}" data-st="{stc_}|{E(stl)}">
-<div class="cimg"><img class="cimgsrc" data-from="lot-{l['lot']}" alt=""><span class="cno">№{l['n']}</span><span class="cst {stc_}">{E(stl)}</span><span class="cph">{IC_C} {len(imgs)}</span></div>
+    cards.append(f'''<a class="card" href="#lot-{l['lot']}" data-d="{E(l['district'])}" data-s="{E((l['addr']+' '+l['name']+' '+l['lot']).lower())}" data-p="{l['price']}" data-m="{l['md']}" data-u="{l['ud']}" data-n="{l['n']}" data-sq="{l['sqm'] or 0}" data-ga="{l['ga'] or 0}" data-st="{stc_}|{E(stl)}" data-pp="{1 if px else 0}">
+<div class="cimg"><img class="cimgsrc" data-from="lot-{l['lot']}" alt=""><span class="cno">№{l['n']}</span>{'<span class="cpx">Pasport</span>' if px else ''}<span class="cst {stc_}">{E(stl)}</span><span class="cph">{IC_C} {len(imgs)}</span></div>
 <div class="cb"><div class="cd">{E(l['district'])}</div><div class="ca">{E(l['addr'])}</div>
 <div class="cp">{fnum(l['price'],1)} <small>mln so'm</small></div>
 <div class="ca2"><span class="ar" title="Bino-inshootlar umumiy maydoni">{IC_B} {fnum(l['sqm']) + ' m²' if l['sqm'] else '—'}</span><span class="ar" title="Yer uchastkasi maydoni">{IC_L} {fnum(l['ga'],2) + ' ga'}</span></div>
@@ -200,16 +224,26 @@ for l in L:
 <div class="dv"><b>{dist(l['ud'])}</b><span>{walk(l['ud'])}</span></div>{bar(l['ud'],'u')}
 <a href="{yroute(l,l['ulat'],l['ulon'])}" target="_blank" rel="noopener">Piyoda yo'nalish ↗</a></div>
 </div></div></div>
+{pxblock}
 <footer class="pf"><span>Manba: e-auksion.uz (lot ma'lumotlari, koordinatalar, surat); xarita © Yandex; metro va OTM — OpenStreetMap.</span><a class="noprint" href="#lots">↑ Ro'yxatga</a></footer>
 </article>''')
 
 today = "19.12.2026"
+LB = {l['lot']: l for l in L}
+show = []
+for lot, px in PX.items():
+    l = LB[lot]; s = S[lot]; stl, stc_ = STM.get(s['sid'], ('Boshqa','no'))
+    show.append(f'''<a class="xc" href="#lot-{lot}" data-lot="{lot}"><div class="xi"><img loading="lazy" src="{PXI[px['photos'][0]]}" alt=""><span class="cno">№{l['n']}</span><span class="cst {stc_}">{E(stl)}</span></div>
+<div class="xb"><div class="cd">{E(l['district'])} · {E(px['type'])}</div><div class="ca">{E(l['addr'])}</div>
+<div class="xk"><span><b>{fnum(px['ga'],2)}</b> ga</span><span><b>{fnum(px['sqm'])}</b> m²</span><span><b>{fnum(l['price'],1)}</b> mln so'm</span></div>
+<div class="xm">{comm(px)}</div><div class="xh">{E(px['holder'])}</div></div></a>''')
+showcase = f'''<section class="xs" id="pasport11"><div class="xhd"><div><div class="pk">«ПАСПОРТ_11» taqdimoti</div><h2>Pasportlashtirilgan obyektlar <span>{len(PX)} ta</span></h2></div><button type="button" class="btn" id="pxf">Faqat shularni ko'rsatish</button></div><div class="xg">{''.join(show)}</div></section>''' if PX else ''
 opts = ''.join(f'<option>{E(d)}</option>' for d in districts)
 page = open('template.html').read()
 for k, v in {
     '%%TOTAL%%': str(len(L)), '%%PRICE%%': fnum(tot_price/1000, 1), '%%GA%%': fnum(tot_ga, 2), '%%SQM%%': fnum(tot_sqm),
     '%%MEDM%%': dist(med_m), '%%NEARM%%': str(near_m), '%%DROWS%%': drows, '%%SVG%%': ''.join(svg), '%%BASEMAP%%': mp(basemap), '%%LEGEND%%': legend,
-    '%%OPTS%%': opts, '%%STROWS%%': strows, '%%STOPTS%%': stopts, '%%UPD%%': UPD, '%%NIMG%%': fnum(sum(len(S[l['lot']]['imgs']) for l in L)), '%%CARDS%%': ''.join(cards), '%%PASSPORTS%%': ''.join(passports), '%%DATE%%': today,
+    '%%OPTS%%': opts, '%%STROWS%%': strows, '%%STOPTS%%': stopts, '%%UPD%%': UPD, '%%NIMG%%': fnum(sum(len(S[l['lot']]['imgs']) for l in L)), '%%CARDS%%': ''.join(cards), '%%PASSPORTS%%': ''.join(passports), '%%DATE%%': today, '%%SHOWCASE%%': showcase,
 }.items():
     page = page.replace(k, v)
 import sys; sys.path.insert(0, HERE); import campus
