@@ -1,6 +1,6 @@
 # Toshkent: savdodagi lotlar grafik pasporti
 
-Toshkent shahrida e-auksion.uz orqali savdoga chiqarilgan 130 ta davlat aktivi bo'yicha grafik pasportlar. Sahifaning tepasida «Aviasozlar saroyi» startap-kampus konsepsiyasi joylashgan.
+Toshkent shahrida e-auksion.uz orqali savdoga chiqarilgan davlat aktivlari (bino maydoni 500 m² va undan katta, 63 ta lot) bo'yicha grafik pasportlar. Sahifaning tepasida «Aviasozlar saroyi» startap-kampus konsepsiyasi joylashgan.
 
 **Ochiq havola:** https://noderofcb-pixel.github.io/toshkent-lotlar-pasport/
 
@@ -19,7 +19,7 @@ Saytdagi lot suratlari va xaritalar e-auksion.uz va Yandex'dan internet orqali y
   - ikkita xarita: yaqin ko'rinish hamda eng yaqin metro va OTMgacha masofa;
   - piyoda yurish vaqti;
   - e-auksion.uz'dagi savdo holati.
-- **Chop etish:** har bir pasport bitta A4 sahifaga chiqadi (130 bet).
+- **Chop etish:** har bir pasport bitta A4 sahifaga chiqadi (63 bet).
 
 ## Ma'lumot manbalari
 
