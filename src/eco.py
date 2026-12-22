@@ -14,11 +14,11 @@ IC = {
 
 # (icon, title, key figure, short note, fit level, source label, url)
 F = [
- ('pv', "Quyosh panellari + akkumulyator", "$70/kWh", "statsionar batareya paketi narxi (2025). Toshkent quyosh resursi Ispaniyaga yaqin; tom va avtoturargoh soyabonlariga", 'v', "BNEF", "https://about.bnef.com/insights/clean-energy/lithium-ion-battery-pack-prices/"),
- ('kin', "Kinetik pol plitkalari", "~3 J/qadam", "ishlab chiqaruvchi ma'lumoti. Energiyasi kichik — asosan kirish va atriumda tashrif oqimi datchigi va «wow-effekt»", 'm', "Pavegen", "https://www.pavegen.com/faq"),
- ('water', "Yomg'ir suvini qayta ishlatish", "95% gacha", "suv talabini texnik suv qoplashi mumkin. Qish-bahor yomg'iri hojatxonalarga, kulrang suv yozgi tomchilab sug'orishga", 'h', "AIA", "https://www.aia.org/sites/default/files/2025-03/Climate%20Corner%20-%20Water_MAR%202025.pdf"),
+ ('pv', "Quyosh + akkumulyator", "$70/kWh", "statsionar batareya paketi narxi (2025). Toshkent quyosh resursi Ispaniyaga yaqin; tom va avtoturargoh soyabonlariga", 'v', "BNEF", "https://about.bnef.com/insights/clean-energy/lithium-ion-battery-pack-prices/"),
+ ('kin', "Kinetik plitkalar", "~3 J/qadam", "ishlab chiqaruvchi ma'lumoti. Energiyasi kichik — asosan kirish va atriumda tashrif oqimi datchigi va «wow-effekt»", 'm', "Pavegen", "https://www.pavegen.com/faq"),
+ ('water', "Yomg'ir suvi tizimi", "95% gacha", "suv talabini texnik suv qoplashi mumkin. Qish-bahor yomg'iri hojatxonalarga, kulrang suv yozgi tomchilab sug'orishga", 'h', "AIA", "https://www.aia.org/sites/default/files/2025-03/Climate%20Corner%20-%20Water_MAR%202025.pdf"),
  ('pir', "Harakat datchiklari", "−24%", "yoritish energiyasi (88 manba meta-tahlili); kunduzgi yorug'lik datchigi bilan birga −38% gacha", 'v', "LBNL", "https://eta-publications.lbl.gov/publications/meta-analysis-energy-savings-lighting-controls-commercial-buildings"),
- ('bms', "Smart building IoT va AI-BMS", "−22%", "binoning umumiy energiyasi (ishlab chiqaruvchi modeli). Startaplar uchun «tirik laboratoriya» — ochiq ma'lumotlar API", 'v', "Schneider Electric", "https://www.facilitiesdive.com/news/adding-ai-to-building-management-systems-can-cut-energy-use-by-22-schneid/831621/"),
+ ('bms', "Smart IoT · AI-BMS", "−22%", "binoning umumiy energiyasi (ishlab chiqaruvchi modeli). Startaplar uchun «tirik laboratoriya» — ochiq ma'lumotlar API", 'v', "Schneider Electric", "https://www.facilitiesdive.com/news/adding-ai-to-building-management-systems-can-cut-energy-use-by-22-schneid/831621/"),
 ]
 FIT = {'v': ("Juda mos", "fv"), 'h': ("Mos", "fh"), 'm': ("Qisman", "fm")}
 
@@ -26,33 +26,24 @@ def build():
     cards = []
     for ic, t, k, note, fit, sl, url in F:
         fl, fc = FIT[fit]
-        cards.append(f'''<article class="ec"><div class="ech"><span class="eci">{IC[ic]}</span><span class="ecf {fc}">{fl}</span></div>
-<h4>{E(t)}</h4><div class="eck">{E(k)}</div><p>{E(note)}</p><a class="ecs" href="{E(url)}" target="_blank" rel="noopener">{E(sl)} ↗</a></article>''')
-    return f'''<section class="eco" id="eco"><div class="wrap">
-<div class="ehd"><div><span class="eyebrow">Barqarorlik</span><h2>Asosiy eko-yechimlar</h2></div>
-<p>Har bir ko'rsatkich manbaga bog'langan · mos kelish darajasi — tahliliy baho</p></div>
-<div class="egrid">{''.join(cards)}</div>
-</div></section>'''
+        cards.append(f'''<a class="ec" href="{E(url)}" target="_blank" rel="noopener" title="{E(note)} · Manba: {E(sl)}"><span class="eci {fc}">{IC[ic]}</span><span class="ect"><b>{E(k)}</b><span>{E(t)}</span></span></a>''')
+    return f'''<section class="eco" id="eco"><div class="wrap"><div class="ebar"><div class="ehd"><span class="eyebrow">Barqarorlik</span><b>Eko-yechimlar</b></div><div class="egrid">{''.join(cards)}</div></div></div></section>'''
 
 CSS = r'''
-.eco{padding:24px 0 0}
-.ehd{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin:0 0 12px}
-.ehd h2{font-size:clamp(20px,2.2vw,26px);letter-spacing:-.02em;margin:4px 0 0}
-.ehd p{margin:0;font-size:12.5px;color:var(--mute2)}
-.egrid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
-.ec{background:var(--card);border-radius:var(--r-md);box-shadow:var(--sh1);padding:14px 14px 12px;display:flex;flex-direction:column;transition:transform .2s cubic-bezier(.23,1,.32,1),box-shadow .2s}
-@media (hover:hover) and (pointer:fine){.ec:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.1)}}
-.ech{display:flex;align-items:center;gap:8px;margin-bottom:10px}
-.eci{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#E8F5EC;color:#1E7A3E;flex:none}
-.eci svg{width:22px;height:22px}
-.ecf{margin-left:auto;font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px;white-space:nowrap}
-.fv{background:#DDF3E4;color:#17663A}.fh{background:#E6F0FB;color:#1D5FA8}.fm{background:#FFF1DE;color:#9A5B00}
-.ec h4{font-size:14.5px;line-height:1.25;margin:0 0 6px;letter-spacing:-.01em}
-.eck{font-size:22px;font-weight:700;letter-spacing:-.02em;color:#1E7A3E;font-variant-numeric:tabular-nums;margin-bottom:4px}
-.ec p{font-size:12px;line-height:1.4;color:var(--mute);margin:0 0 10px;flex:1}
-.ecs{font-size:11.5px;color:var(--blue);text-decoration:none}
-.ecs:hover{text-decoration:underline}
-@media (max-width:1100px){.egrid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;scrollbar-width:none}.egrid::-webkit-scrollbar{display:none}.ec{flex:0 0 240px;scroll-snap-align:start}}
-@media (max-width:700px){.ehd{flex-direction:column;align-items:flex-start;gap:4px}.ec{flex-basis:78%}}
+.eco{padding:16px 0 0}
+.ebar{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:var(--r-md);box-shadow:var(--sh1);padding:10px 12px}
+.ehd{flex:none;display:flex;flex-direction:column;padding:0 6px 0 4px;border-right:.5px solid var(--line);padding-right:14px}
+.ehd .eyebrow{font-size:11px}.ehd b{font-size:15px;letter-spacing:-.01em;white-space:nowrap}
+.egrid{flex:1;display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.ec{display:flex;align-items:center;gap:9px;padding:6px 8px;border-radius:12px;color:var(--ink);text-decoration:none;min-width:0;transition:background .2s}
+@media (hover:hover) and (pointer:fine){.ec:hover{background:var(--fill,rgba(0,0,0,.04))}}
+.eci{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;background:#E8F5EC;color:#1E7A3E}
+.eci.fm{background:#FFF1DE;color:#9A5B00}.eci.fh{background:#E6F0FB;color:#1D5FA8}
+.eci svg{width:19px;height:19px}
+.ect{display:flex;flex-direction:column;min-width:0;line-height:1.2}
+.ect b{font-size:15px;font-weight:700;letter-spacing:-.015em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ect span{font-size:11.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:1100px){.ebar{flex-direction:column;align-items:stretch;gap:6px}.ehd{flex-direction:row;gap:8px;align-items:baseline;border:0;padding:2px 4px}
+.egrid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.egrid::-webkit-scrollbar{display:none}.ec{flex:0 0 auto;scroll-snap-align:start;padding-right:14px}}
 @media print{.eco{display:none!important}}
 '''
