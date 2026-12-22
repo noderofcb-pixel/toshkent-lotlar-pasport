@@ -17,8 +17,8 @@ def pimg(f):
 PXI = {f: pimg(f) for v in PX.values() for f in v['photos'] + [v['map']]}
 def comm(v):
     return ''.join(f'<span class="cm {"y" if on else "n"}">{nm}</span>' for nm, on in (("Suv", v['water']), ("Gaz", v['gas']), ("Elektr", v['elec'])))
-STM = {32:("Sotilmadi","no"),2:("Arizalar qabul qilinmoqda","open"),12:("Auksion yakunlandi","done"),19:("Natijalar rasmiylashtirilmoqda","done"),46:("Balansda saqlovchi imzosi kutilmoqda","done")}
-UPD = "19.12.2026, 17:40"
+STM = {11:("Auksion boshlandi","open"),32:("Sotilmadi","no"),2:("Arizalar qabul qilinmoqda","open"),12:("Auksion yakunlandi","done"),19:("Natijalar rasmiylashtirilmoqda","done"),46:("Balansda saqlovchi imzosi kutilmoqda","done")}
+UPD = "22.12.2026, 13:20"
 
 E = html.escape
 IC_M = '<svg class="i" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4.6 11V5.2l3.4 4 3.4-4V11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>'
@@ -228,7 +228,7 @@ for l in L:
 <footer class="pf"><span>Manba: e-auksion.uz (lot ma'lumotlari, koordinatalar, surat); xarita © Yandex; metro va OTM — OpenStreetMap.</span><a class="noprint" href="#lots">↑ Ro'yxatga</a></footer>
 </article>''')
 
-today = "19.12.2026"
+today = "22.12.2026"
 LB = {l['lot']: l for l in L}
 show = []
 for lot, px in PX.items():
