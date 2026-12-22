@@ -110,7 +110,6 @@ def build():
 </div></div>
 
 </div>
-<p class="csrc">Manba: «Startap-kampus konsepsiyasi. Aviasozlar saroyi» taqdimoti (v16). Vizualizatsiyalar konseptual.</p>
 </div>
 </div>
 </section>'''

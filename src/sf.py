@@ -20,14 +20,12 @@ def build():
     tabs = ''.join(f'<button type="button" role="tab" data-i="{i}" aria-selected="{"true" if i==0 else "false"}" class="{"on" if i==0 else ""}">{n}</button>' for i,(k,n,*_) in enumerate(slides))
     sl = ''.join(f'''<div class="tsl{" on" if i==0 else ""}" data-k="{k}" role="tabpanel" aria-label="{t}">
 <div class="sfh"><div><span class="eyebrow">Xorijiy tajriba · {city}</span><h2>{t}</h2><p>{d}</p></div><a class="sfo" href="{u}" target="_blank" rel="noopener">To'liq ekranda ochish ↗</a></div>
-<div class="sfw"><iframe class="sfi" {"src" if i==0 else "data-src"}="{u}" title="{t}" loading="lazy" allowfullscreen></iframe></div>
-<p class="csrc">{note} Tur uchun internet kerak.</p></div>''' for i,(k,n,city,t,d,u,note) in enumerate(slides))
+<div class="sfw"><iframe class="sfi" {"src" if i==0 else "data-src"}="{u}" title="{t}" loading="lazy" allowfullscreen></iframe></div></div>''' for i,(k,n,city,t,d,u,note) in enumerate(slides))
     return f'''<section class="campus sf" id="tours"><span class="tanc" id="sf3d"></span><span class="tanc" id="ti3d"></span>
 <div class="wrap">
 <div class="tbar"><div class="ttabs" role="tablist" aria-label="Xorijiy kampuslar">{tabs}</div>
 <div class="tnav"><span id="tpos">1 / {len(slides)}</span><button type="button" class="tb" data-d="-1" aria-label="Oldingi">‹</button><button type="button" class="tb" data-d="1" aria-label="Keyingi">›</button></div></div>
 <div class="tview"><div class="ttrack">{sl}</div></div>
-<div class="cdiv"><span>Savdoga chiqarilgan lotlar</span></div>
 </div>
 </section>
 <script>

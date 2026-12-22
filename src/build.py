@@ -175,7 +175,7 @@ for l in L:
     if px:
         allp = [PXI[f] for f in px['photos']]
         warn = f'<p class="pxw">⚠ {E(px["warn"])}</p>' if px.get('warn') else ''
-        pxblock = f'''<section class="pxb noprint"><div class="pxh"><h3>Obyekt pasporti</h3><span>«ПАСПОРТ_11» taqdimoti ma'lumotlari</span></div>{warn}
+        pxblock = f'''<section class="pxb noprint"><div class="pxh"><h3>Obyekt pasporti</h3></div>{warn}
 <div class="pxg2"><table class="spec"><tr><th>Obyekt turi</th><td>{E(px['type'])}</td></tr>
 <tr><th>Balansda saqlovchi</th><td>{E(px['holder'])}</td></tr>
 <tr><th>Yuqori turuvchi</th><td>{E(px['superior'])}</td></tr>
@@ -239,7 +239,7 @@ for lot, px in PX.items():
 <div class="xb"><div class="cd">{E(l['district'])} · {E(px['type'])}</div><div class="ca">{E(l['addr'])}</div>
 <div class="xk"><span><b>{fnum(px['ga'],2)}</b> ga</span><span><b>{fnum(px['sqm'])}</b> m²</span><span><b>{fnum(l['price'],1)}</b> mln so'm</span></div>
 <div class="xm">{comm(px)}</div><div class="xh">{E(px['holder'])}</div></div></a>''')
-showcase = f'''<section class="xs" id="pasport11"><div class="xhd"><div><div class="pk">«ПАСПОРТ_11» taqdimoti</div><h2>Pasportlashtirilgan obyektlar <span>{len(PX)} ta</span></h2></div><button type="button" class="btn" id="pxf">Faqat shularni ko'rsatish</button></div><div class="xg">{''.join(show)}</div></section>''' if PX else ''
+showcase = f'''<section class="xs" id="pasport11"><div class="xhd"><div><h2>Pasportlashtirilgan obyektlar <span>{len(PX)} ta</span></h2></div><button type="button" class="btn" id="pxf">Faqat shularni ko'rsatish</button></div><div class="xg">{''.join(show)}</div></section>''' if PX else ''
 opts = ''.join(f'<option>{E(d)}</option>' for d in districts)
 page = open('template.html').read()
 for k, v in {
