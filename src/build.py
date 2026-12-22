@@ -2,6 +2,8 @@ import json, html, datetime
 import os
 HERE = os.path.dirname(os.path.abspath(__file__)); os.chdir(HERE)
 L = json.load(open('data/lots_full.json'))
+MIN_SQM = 500  # bino maydoni shundan kichik lotlar saytdan chiqariladi (maydoni ko'rsatilmaganlar qoladi)
+L = [l for l in L if not (l['sqm'] and l['sqm'] < MIN_SQM)]
 P = json.load(open('data/poi.json'))
 S = json.load(open('data/status.json'))
 import os
