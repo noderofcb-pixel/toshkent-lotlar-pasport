@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Station F — virtual tur</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css">
+<style>
+:root{--ink:#1d1d1f;--mute:#6e6e73;--ease:cubic-bezier(.23,1,.32,1);--blue:#0071E3;--org:#BF4800}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#111;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,sans-serif;color:var(--ink)}
+.bar{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;pointer-events:none}
+.brand{pointer-events:auto;background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-radius:12px;padding:7px 12px;box-shadow:0 2px 12px rgba(0,0,0,.15)}
+.brand b{font-size:15px;letter-spacing:-.01em}.brand span{display:block;font-size:11.5px;color:var(--mute)}
+.tabs{pointer-events:auto;display:flex;gap:2px;background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-radius:11px;padding:3px;box-shadow:0 2px 12px rgba(0,0,0,.15)}
+.tabs button{font:inherit;font-size:12.5px;font-weight:500;border:0;background:transparent;height:32px;padding:0 12px;border-radius:8px;cursor:pointer;color:var(--ink);white-space:nowrap}
+.tabs button.on{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.06),0 3px 10px rgba(0,0,0,.12);font-weight:600}
+.tabs button:active,.chips button:active{transform:scale(.97)}
+.view{position:fixed;inset:0;display:none}.view.on{display:block}
+#pano{position:absolute;inset:0}
+.ai{position:absolute;right:14px;top:62px;z-index:5;font-size:11px;font-weight:600;color:#fff;background:rgba(191,72,0,.9);padding:4px 9px;border-radius:999px}
+.card{position:absolute;left:14px;bottom:86px;z-index:5;width:min(360px,calc(100% - 28px));background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-radius:16px;padding:13px 15px;box-shadow:0 6px 24px rgba(0,0,0,.2);transition:opacity .25s var(--ease),transform .25s var(--ease)}
+.card.hide{opacity:0;transform:translateY(6px)}
+.card .eb{font-size:11px;font-weight:700;color:var(--org);text-transform:uppercase;letter-spacing:.05em}
+.card h3{margin:3px 0 5px;font-size:17px;letter-spacing:-.015em}
+.card p{margin:0;font-size:13px;line-height:1.45;color:#3a3a3c}
+.card .ref{margin-top:8px;font-size:11.5px;color:var(--mute)}
+.card .ref a{color:var(--blue)}
+.chips{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:5;display:flex;gap:6px;max-width:calc(100% - 20px);overflow-x:auto;padding:4px}
+.chips button{flex:none;border:0;padding:0;border-radius:11px;overflow:hidden;cursor:pointer;width:120px;background:#000;box-shadow:0 3px 12px rgba(0,0,0,.35);outline:2px solid transparent;transition:outline-color .2s}
+.chips button.on{outline-color:#fff}
+.chips img{display:block;width:100%;height:38px;object-fit:cover;opacity:.85}
+.chips span{display:block;font-size:11.5px;font-weight:600;color:#fff;padding:4px 6px;text-align:left;background:rgba(0,0,0,.6)}
+.pnlm-hotspot.go{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 3px 12px rgba(0,0,0,.35);display:grid!important;place-items:center}
+.pnlm-hotspot.go::after{content:"";width:12px;height:12px;border-top:3px solid #1d1d1f;border-right:3px solid #1d1d1f;transform:rotate(-45deg) translate(-2px,2px)}
+.pnlm-hotspot.go .pnlm-tooltip span,.pnlm-tooltip span{font-family:inherit;font-size:12px}
+.page{position:absolute;inset:0;overflow:auto;background:#f5f5f7;padding:70px 16px 24px}
+.wrap{max-width:1180px;margin:0 auto}
+.page h2{font-size:24px;letter-spacing:-.02em;margin:6px 0 4px}
+.page .sub{margin:0 0 14px;color:var(--mute);font-size:13.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.grid figure{margin:0;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06),0 6px 18px rgba(0,0,0,.06)}
+.grid img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;cursor:zoom-in}
+.grid figcaption{padding:8px 10px;font-size:12px;color:#3a3a3c;line-height:1.35}
+.grid figcaption a{color:var(--mute)}
+.vids{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px}
+.vid{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06),0 6px 18px rgba(0,0,0,.06)}
+.vbox{position:relative;aspect-ratio:16/9;background:#000;cursor:pointer}
+.vbox img{width:100%;height:100%;object-fit:cover;display:block;opacity:.88}
+.vbox::after{content:"";position:absolute;left:50%;top:50%;width:64px;height:44px;margin:-22px 0 0 -32px;border-radius:12px;background:rgba(255,0,0,.9)}
+.vbox::before{content:"";position:absolute;left:50%;top:50%;z-index:1;margin:-9px 0 0 -6px;border-left:16px solid #fff;border-top:9px solid transparent;border-bottom:9px solid transparent}
+.vbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vid .vt{padding:9px 11px;font-size:13px;font-weight:600}.vid .vt span{display:block;font-weight:400;font-size:12px;color:var(--mute)}
+#sx{position:absolute;inset:0;width:100%;height:100%;border:0}
+.lb{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.9);display:none;align-items:center;justify-content:center}
+.lb.on{display:flex}.lb img{max-width:94vw;max-height:88vh;border-radius:8px}
+.lb button{position:absolute;top:14px;right:14px;font-size:22px;border:0;background:rgba(255,255,255,.15);color:#fff;width:40px;height:40px;border-radius:50%;cursor:pointer}
+@media (max-width:640px){.brand span{display:none}.tabs button{padding:0 9px}.card{bottom:78px;padding:10px 12px}.card h3{font-size:15px}.chips button{width:96px}}
+</style>
+</head>
+<body>
+<div class="bar"><div class="brand"><b>Station F · virtual tur</b><span>Parij, Halle Freyssinet</span></div>
+<nav class="tabs" role="tablist"><button data-v="v360" class="on">360° tur</button><button data-v="vfoto">Fotolar</button><button data-v="vvid">Video</button><button data-v="vsx">3D sxema</button></nav></div>
+
+<section class="view on" id="v360">
+<div id="pano"></div>
+<div class="ai" title="Panoramalar haqiqiy suratlar asosida Higgsfield sun'iy intellekti yordamida chizilgan">AI-vizualizatsiya</div>
+<div class="card" id="card"><div class="eb" id="ceb"></div><h3 id="ch"></h3><p id="cp"></p><div class="ref" id="cref"></div></div>
+<div class="chips" id="chips"></div>
+</section>
+
+<section class="view" id="vfoto"><div class="page"><div class="wrap">
+<h2>Haqiqiy fotosuratlar</h2><p class="sub">Wikimedia Commons, erkin litsenziyalar (CC BY / CC BY-SA). Kattalashtirish uchun bosing.</p>
+<div class="grid" id="grid"></div></div></div></section>
+
+<section class="view" id="vvid"><div class="page"><div class="wrap">
+<h2>Video turlar</h2><p class="sub">YouTube'dagi ochiq videolar. Video bosilgandan keyin yuklanadi.</p>
+<div class="vids" id="vids"></div></div></div></section>
+
+<section class="view" id="vsx"><iframe id="sx" title="Station F 3D sxema" loading="lazy" data-src="stationf3d.html"></iframe></section>
+
+<div class="lb" id="lb"><img alt=""><button type="button" aria-label="Yopish">×</button></div>
+
+<script src="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js"></script>
+<script>
+const P='sf_img/';
+const SC={
+ parvis:{t:'Parvis Alan Turing',eb:'Tashqi · bosh maydon',h:"Parvis Alan Turing va bosh fasad",p:"Station F'ning bosh kirish maydoni. Uzunligi 310 m bo'lgan Halle Freyssinet: takrorlanuvchi beton gumbazlar, ingichka konsol soyabonlar va shisha fasad.",ref:['cc_parvis_c','cc_halle13']},
+ share:{t:'Share',eb:'Zona 1 · kirish',h:"Share — kirish, Master Stage va tadbirlar",p:"Turniketli bosh kirish, pastga tushirilgan Master Stage tadbir maydoni, ikkinchi qavatda dasturlar ofislari. Tepada — tizma bo'ylab uzluksiz zenital oyna.",ref:['cc_int2','cc_int3']},
+ create:{t:'Create',eb:'Zona 2 · rezidentlar',h:"Create — startaplar ish joylari",p:"Markaziy nef faqat rezidentlar uchun: ikki qavatli shisha ofislar va uchrashuv xonalari, ochiq stollar. Kampusda 1 000 dan ortiq startap va 30 dan ortiq dastur.",ref:['cc_int1','cc_int5','cc_hec']},
+ chill:{t:'Chill',eb:'Zona 3 · ovqatlanish',h:"Chill — restoranlar va vagonlar",p:"Hammaga ochiq ovqatlanish va dam olish zonasi: restoranlar, bar va zal ichiga joylashtirilgan qayta tiklangan temir yo'l vagonlari. Erkin litsenziyali surat topilmagani sababli to'liq AI bilan chizildi.",ref:[]},
+ rue:{t:"Rue Eugène-Freyssinet",eb:"Tashqi · yon ko'cha",h:"Yon fasad: Freyssinet soyabonlari",p:"Binoning yon tomonidagi piyodalar ko'chasi. 1927–1929-yillarda qurilgan ingichka oldindan zo'riqtirilgan beton konsollar fasad bo'ylab ritm hosil qiladi.",ref:['cc_rue','cc_dscf']},
+};
+const ORDER=['parvis','share','create','chill','rue'];
+const LINK={parvis:[['share',0,'Kirish → Share'],['rue',95,"Yon ko'cha"]],share:[['create',0,'Create zonasi'],['parvis',180,'Tashqariga']],create:[['chill',0,'Chill zonasi'],['share',180,'Share zonasi']],chill:[['create',180,'Create zonasi'],['rue',90,"Tashqariga"]],rue:[['parvis',-90,'Bosh maydon'],['chill',90,'Chill zonasi']]};
+const scenes={};
+for(const k of ORDER){scenes[k]={type:'equirectangular',panorama:P+'pano_'+k+'.jpg',haov:360,vaov:90,vOffset:0,minPitch:-45,maxPitch:45,hfov:100,minHfov:50,maxHfov:110,autoLoad:true,
+ hotSpots:LINK[k].map(([s,y,txt])=>({pitch:-6,yaw:y,type:'scene',sceneId:s,text:txt,cssClass:'pnlm-hotspot go'}))};}
+const viewer=pannellum.viewer('pano',{default:{firstScene:'parvis',sceneFadeDuration:900,autoRotate:-2,autoRotateInactivityDelay:6000,showControls:true,compass:false},scenes});
+const chips=document.getElementById('chips');
+ORDER.forEach(k=>{const b=document.createElement('button');b.type='button';b.dataset.k=k;b.innerHTML=`<img src="${P}pano_${k}_t.jpg" alt=""><span>${SC[k].t}</span>`;b.onclick=()=>viewer.loadScene(k);chips.appendChild(b);});
+const card=document.getElementById('card');
+function info(k){const s=SC[k];[...chips.children].forEach(b=>b.classList.toggle('on',b.dataset.k===k));card.classList.add('hide');
+ setTimeout(()=>{ceb.textContent=s.eb;ch.textContent=s.h;cp.textContent=s.p;
+ cref.innerHTML=s.ref.length?"Asos bo'lgan suratlar: "+s.ref.map(r=>{const f=PH.find(x=>x.f===r);return `<a href="${f.u}" target="_blank" rel="noopener">${f.a}</a>`}).join(', '):'Asos: ochiq tavsiflar';card.classList.remove('hide');},180);}
+viewer.on('scenechange',info);
+// photos (Wikimedia Commons)
+const PH=[
+ {f:'cc_parvis_c',c:'Parvis Alan Turing va bosh fasad',a:'Cahtls, CC BY-SA 4.0',u:'https://commons.wikimedia.org/wiki/File:Parvis_Alan_Turing_Station_F_Paris.jpg'},
+ {f:'cc_outside',c:'Bosh fasad (2017)',a:'Teolemon, CC BY-SA 4.0',u:'https://commons.wikimedia.org/wiki/File:Halle_Freyssinet_-_Station_F_-_Outside.jpg'},
+ {f:'cc_halle13',c:'Halle Freyssinet, Parij 13-okrug',a:'Celette, CC BY-SA 4.0',u:'https://commons.wikimedia.org/wiki/File:Halle_Freyssinet,_Paris_13e.jpg'},
+ {f:'cc_parvis_a',c:'Parvis Alan-Turing, 2022',a:'Artvill, CC BY-SA 4.0',u:'https://commons.wikimedia.org/wiki/File:Parvis_Alan-Turing,_Paris,_juin_2022_1.jpg'},
+ {f:'cc_rue',c:"Rue Eugène-Freyssinet: beton soyabonlar",a:'Artvill, CC BY-SA 4.0',u:'https://commons.wikimedia.org/wiki/File:Rue_Eug%C3%A8ne-Freyssinet,_Paris,_juin_2022_1.jpg'},
+ {f:'cc_dscf',c:'Kirish va fasad',a:'Mbzt, CC BY-SA 4.0',u:'https://commons.wikimedia.org/wiki/File:DSCF4404_Paris_13_station_F_rwk.jpg'},
+ {f:'cc_int1',c:'Ichki nef va zenital oyna',a:'Artvill, CC BY-SA 4.0',u:'https://commons.wikimedia.org/wiki/File:Int%C3%A9rieur_de_la_Station_F_juin_2022_1.jpg'},
+ {f:'cc_int2',c:'Kirish turniketlari va ofislar',a:'Artvill, CC BY-SA 4.0',u:'https://commons.wikimedia.org/wiki/File:Int%C3%A9rieur_de_la_Station_F_juin_2022_2.jpg'},
+ {f:'cc_int3',c:'Master Stage',a:'Artvill, CC BY-SA 4.0',u:'https://commons.wikimedia.org/wiki/File:Int%C3%A9rieur_de_la_Station_F_juin_2022_3.jpg'},
+ {f:'cc_int4',c:'Markaziy yo\'lak',a:'Artvill, CC BY-SA 4.0',u:'https://commons.wikimedia.org/wiki/File:Int%C3%A9rieur_de_la_Station_F_juin_2022_4.jpg'},
+ {f:'cc_int5',c:'Ikki qavatli ofislar',a:'Artvill, CC BY-SA 4.0',u:'https://commons.wikimedia.org/wiki/File:Int%C3%A9rieur_de_la_Station_F_juin_2022_5.jpg'},
+ {f:'cc_hec',c:'Inkubator ofislari',a:'BobVillars, CC BY-SA 4.0',u:'https://commons.wikimedia.org/wiki/File:HEC_Paris_Incubator.jpg'},
+ {f:'cc_inside',c:'Ichki zal, tadbir paytida',a:'Teolemon, CC BY-SA 4.0',u:'https://commons.wikimedia.org/wiki/File:Halle_Freyssinet_-_Station_F_-_Inside.jpg'},
+ {f:'cc_halle18',c:"Halle Freyssinet rekonstruksiyadan oldin",a:'MOSSOT, CC BY 3.0',u:'https://commons.wikimedia.org/wiki/File:Halle_Freyssinet_-18.JPG'},
+];
+const grid=document.getElementById('grid'),lb=document.getElementById('lb');
+grid.innerHTML=PH.map(x=>`<figure><img loading="lazy" src="${P+x.f}.jpg" alt="${x.c}"><figcaption>${x.c}<br><a href="${x.u}" target="_blank" rel="noopener">© ${x.a}</a></figcaption></figure>`).join('');
+grid.addEventListener('click',e=>{if(e.target.tagName==='IMG'){lb.querySelector('img').src=e.target.src;lb.classList.add('on');}});
+lb.onclick=()=>lb.classList.remove('on');
+// videos (YouTube, click-to-load)
+const VD=[['MIrpzXpUIyw','Touring Station F\'s massive startup campus','TechCrunch · 2017'],['GAjTqXRWizc','Inside the world\'s largest startup campus','CNBC International'],['7yeaQ2-LI6Q',"Inside Europe's Biggest Startup Campus",'Johannes Gemmingen · 2026'],['GjtIJRfiUxE','Inside STATION F: Top 40 Startups','STATION F (rasmiy kanal)']];
+document.getElementById('vids').innerHTML=VD.map(([id,t,c])=>`<div class="vid"><div class="vbox" data-id="${id}"><img loading="lazy" src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt=""></div><div class="vt">${t}<span>${c}</span></div></div>`).join('');
+document.getElementById('vids').addEventListener('click',e=>{const b=e.target.closest('.vbox');if(!b||b.querySelector('iframe'))return;b.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${b.dataset.id}?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="Video"></iframe>`;});
+// tabs
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+ document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===b.dataset.v));
+ if(b.dataset.v==='vsx'){const f=document.getElementById('sx');if(!f.src)f.src=f.dataset.src;}
+ if(b.dataset.v==='v360')viewer.resize();
+ document.querySelectorAll('.vbox iframe').forEach(f=>{if(b.dataset.v!=='vvid'){const p=f.parentNode;p.innerHTML=`<img src="https://i.ytimg.com/vi/${p.dataset.id}/hqdefault.jpg" alt="">`;}});});
+info('parvis');
+</script>
+</body>
+</html>
