@@ -223,6 +223,12 @@ figcaption{font-size:12px;color:var(--mute2);padding:8px 2px 0}
 .pxs{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:14px}.pxs img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:10px;cursor:zoom-in;display:block}
 @media (max-width:760px){.pxg2{grid-template-columns:1fr}.pxs{grid-template-columns:repeat(3,1fr)}.xhd{flex-direction:column;align-items:flex-start}}
 @media print{.xs,.chip,.pxb{display:none!important}}
+
+.pp.more{display:none}
+.morebox{display:flex;justify-content:center;margin:-8px 0 40px}
+.morebtn{font:inherit;font-size:15px;font-weight:600;color:#fff;background:var(--ink);border:0;border-radius:999px;height:46px;padding:0 26px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.15);transition:transform .16s var(--ease),background .2s}
+.morebtn:hover{background:#000}.morebtn:active{transform:scale(.97)}
+@media print{.pp.more{display:block!important}.morebox{display:none!important}}
 </style>
 </head>
 <body id="top">
@@ -274,21 +280,27 @@ figcaption{font-size:12px;color:var(--mute2);padding:8px 2px 0}
 <div class="grid" id="g">%%CARDS%%</div>
 <h2 class="sec">Pasportlar</h2>
 <div id="pps">%%PASSPORTS%%</div>
+<div class="morebox"><button type="button" id="more" class="morebtn"></button></div>
 </div>
 <script>
 const h=document.getElementById('h'),q=document.getElementById('q'),d=document.getElementById('d'),s=document.getElementById('s'),g=document.getElementById('g'),c=document.getElementById('c');
-let ppOn=false;const cards=[...g.children], pps=[...document.querySelectorAll('.pp')], box=document.getElementById('pps');
+let ppOn=false,ppAll=false;const PPLIM=5;const mb=document.getElementById('more');const cards=[...g.children], pps=[...document.querySelectorAll('.pp')], box=document.getElementById('pps');
 function run(){const t=q.value.trim().toLowerCase(),dv=d.value;let n=0;const show=new Set();
 cards.forEach(e=>{const ok=(!ppOn||e.dataset.pp==='1')&&(!h.value||e.dataset.st===h.value)&&(!dv||e.dataset.d===dv)&&(!t||e.dataset.s.includes(t));e.classList.toggle('hidden',!ok);if(ok){n++;show.add(e.getAttribute('href').slice(1))}});
 const k=s.value,key=e=>k==='sq'?-e.dataset.sq:k==='ga'?-e.dataset.ga:k==='p'?-e.dataset.p:k==='m'?+e.dataset.m:k==='u'?+e.dataset.u:+e.dataset.n;
 const sorted=cards.slice().sort((a,b)=>key(a)-key(b));sorted.forEach(e=>g.appendChild(e));
 const order=sorted.map(e=>e.getAttribute('href').slice(1));const byId=Object.fromEntries(pps.map(p=>[p.id,p]));
-order.forEach(id=>{const p=byId[id];p.classList.toggle('hidden',!show.has(id));box.appendChild(p)});
+let vis=0;order.forEach(id=>{const p=byId[id],on=show.has(id);p.classList.toggle('hidden',!on);if(on)vis++;p.classList.toggle('more',on&&!ppAll&&vis>PPLIM);box.appendChild(p)});
+const rest=Math.max(0,vis-PPLIM);mb.parentElement.classList.toggle('hidden',rest===0);mb.textContent=ppAll?"Yig'ish ↑":"Ko'proq ko'rish — yana "+rest+" ta pasport ↓";mb.setAttribute('aria-expanded',ppAll);
 c.textContent=n+' ta lot';
 document.querySelectorAll('.ovs .lp').forEach(p=>p.classList.toggle('dim',!!dv&&p.dataset.d!==dv));
 document.querySelectorAll('.ld').forEach(x=>x.classList.toggle('on',x.dataset.d===dv));
 document.querySelectorAll('.acc').forEach(a=>a.classList.toggle('on',!!h.value&&a.dataset.st===h.value));}
 [q,d,s,h].forEach(e=>e.addEventListener('input',run));
+mb.onclick=()=>{ppAll=!ppAll;run();if(!ppAll)box.scrollIntoView({behavior:'smooth',block:'start'});};
+function openPP(id){const p=document.getElementById(id);if(p&&p.classList.contains('more')){ppAll=true;run();}}
+addEventListener('hashchange',()=>openPP(location.hash.slice(1)));
+g.addEventListener('click',e=>{const a=e.target.closest('a.card');if(a)openPP(a.getAttribute('href').slice(1));});
 document.querySelectorAll('.ld').forEach(x=>x.onclick=()=>{d.value=(d.value===x.dataset.d)?'':x.dataset.d;run();});
 document.querySelectorAll('.acc .srow').forEach(btn=>btn.onclick=()=>{const a=btn.parentElement;h.value=(h.value===a.dataset.st)?'':a.dataset.st;run();});
 const op=document.getElementById('op'),opv=document.getElementById('opv'),bm=document.getElementById('bm');op.oninput=()=>{bm.style.opacity=(1-op.value/100);opv.textContent=op.value+'%';};
@@ -297,7 +309,7 @@ const ppf=document.getElementById('ppf'),pxf=document.getElementById('pxf');
 function setPP(v){ppOn=v;ppf.classList.toggle('on',v);ppf.setAttribute('aria-pressed',v);if(pxf)pxf.textContent=v?"Barcha lotlarni ko'rsatish":"Faqat shularni ko'rsatish";run();}
 ppf.onclick=()=>setPP(!ppOn);
 if(pxf)pxf.onclick=()=>{setPP(!ppOn);if(ppOn)document.getElementById('lots').scrollIntoView({behavior:'smooth'});};
-document.querySelectorAll('.xc').forEach(a=>a.addEventListener('click',()=>{const p=document.getElementById('lot-'+a.dataset.lot);if(p&&p.classList.contains('hidden')){q.value='';d.value='';h.value='';run();}}));
+document.querySelectorAll('.xc').forEach(a=>a.addEventListener('click',()=>{const p=document.getElementById('lot-'+a.dataset.lot);if(p&&p.classList.contains('hidden')){q.value='';d.value='';h.value='';run();}openPP('lot-'+a.dataset.lot);}));
 run();
 document.getElementById('pr').onclick=async function(){const b=this,imgs=[...document.querySelectorAll('.pp:not(.hidden) img')];b.textContent='Rasmlar yuklanmoqda…';
 await Promise.race([Promise.all(imgs.map(i=>{i.loading='eager';return i.complete?0:new Promise(r=>{i.onload=i.onerror=r})})),new Promise(r=>setTimeout(r,30000))]);
