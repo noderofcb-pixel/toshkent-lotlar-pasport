@@ -60,17 +60,17 @@ def build():
     tabbar = ''.join(f'<button type="button" data-tab="{k}" class="{"on" if i==0 else ""}" role="tab" aria-selected="{"true" if i==0 else "false"}">{E(v)}</button>' for i, (k, v) in enumerate(tabs))
     return f'''<section class="campus" id="campus">
 <div class="wrap">
-<nav class="cnav"><a href="#campus" class="on" data-t="campus">Startap-kampus</a><a href="#sf3d" data-t="sf3d">Station F</a><a href="#ti3d" data-t="ti3d">Terminal Istanbul</a><a href="#lots" data-t="lots">Savdodagi lotlar</a></nav>
-<div class="chero"><img src="{F['cover']}" alt="Aviasozlar saroyi startap-kampusi: umumiy ko'rinish">
+<div class="cbox">
+<div class="chero"><nav class="cnav"><a href="#campus" class="on" data-t="campus">Startap-kampus</a><a href="#sf3d" data-t="sf3d">Station F</a><a href="#ti3d" data-t="ti3d">Terminal Istanbul</a><a href="#lots" data-t="lots">Savdodagi lotlar</a></nav><img src="{F['cover']}" alt="Aviasozlar saroyi startap-kampusi: umumiy ko'rinish">
 <div class="chcap"><div><span class="eyebrow">Konsepsiya</span><h2>Startap-kampus. Aviasozlar saroyi.</h2><p>Toshkent shahri, Yashnobod tumani, Aviasozlar ko'chasi, 28</p></div>
 <div class="cstats">
 <div><b>2,16 ga</b><span>yer uchastkasi</span></div>
 <div><b>20 029 m²</b><span>umumiy maydon</span></div>
 <div><b>16 659 m²</b><span>foydali maydon</span></div>
 <div><b>9 qavat</b><span>−1…8</span></div>
-</div></div></div>
+</div></div><div class="ctabs" role="tablist" aria-label="Kampus bo'limlari">{tabbar}</div></div>
 
-<div class="ctabs" role="tablist" aria-label="Kampus bo'limlari">{tabbar}</div>
+
 <div class="cpanes">
 
 <div class="cpane on" data-tab="ov"><div class="crail" aria-label="Vizualizatsiyalar">
@@ -112,19 +112,26 @@ def build():
 </div>
 <p class="csrc">Manba: «Startap-kampus konsepsiyasi. Aviasozlar saroyi» taqdimoti (v16). Vizualizatsiyalar konseptual.</p>
 </div>
+</div>
 </section>'''
 
 
 CSS = r'''
 /* ===== Startap-kampus section (compact) ===== */
 .campus{padding:16px 0 0}
-.cnav{display:flex;justify-content:center;gap:4px;margin:0 auto 14px;background:var(--fill);border-radius:999px;padding:3px;width:max-content}
-.cnav a{font-size:13px;font-weight:500;color:var(--ink);padding:6px 16px;border-radius:999px;text-decoration:none}
-.cnav a.on{background:#fff;box-shadow:0 1px 1px rgba(0,0,0,.04),0 3px 8px rgba(0,0,0,.12);font-weight:600}
+.cbox{background:var(--card);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--sh1)}
+.cpanes{padding:20px 22px 4px}
+.csrc{padding-bottom:18px}
 .eyebrow{display:block;font-size:13px;font-weight:600;color:#BF4800}
-.chero{position:relative;border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--sh1);background:#111;height:320px}
-.chero img{width:100%;height:100%;object-fit:cover;object-position:center 15%;display:block}
-.chcap{position:absolute;left:0;right:0;bottom:0;padding:70px 28px 22px;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.78));color:#fff;display:flex;justify-content:space-between;align-items:flex-end;gap:20px}
+.chero{position:relative;overflow:hidden;background:#111;height:460px}
+.chero>img{width:100%;height:100%;object-fit:cover;object-position:center 30%;display:block}
+.chero::before{content:"";position:absolute;inset:0 0 auto;height:110px;background:linear-gradient(180deg,rgba(0,0,0,.45),rgba(0,0,0,0));pointer-events:none;z-index:1}
+.glass{background:rgba(30,30,32,.42);-webkit-backdrop-filter:saturate(180%) blur(18px);backdrop-filter:saturate(180%) blur(18px);border:.5px solid rgba(255,255,255,.22)}
+.cnav{position:absolute;top:16px;left:50%;transform:translateX(-50%);z-index:3;display:flex;gap:2px;border-radius:999px;padding:3px;max-width:calc(100% - 24px);overflow-x:auto;scrollbar-width:none;background:rgba(30,30,32,.42);-webkit-backdrop-filter:saturate(180%) blur(18px);backdrop-filter:saturate(180%) blur(18px);border:.5px solid rgba(255,255,255,.22)}
+.cnav a{font-size:13px;font-weight:500;color:rgba(255,255,255,.9);padding:7px 16px;border-radius:999px;text-decoration:none;white-space:nowrap;transition:background .2s}
+.cnav a:hover{background:rgba(255,255,255,.12)}
+.cnav a.on{background:#fff;color:var(--ink);font-weight:600}
+.chcap{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:90px 28px 72px;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.8));color:#fff;display:flex;justify-content:space-between;align-items:flex-end;gap:20px}
 .chcap .eyebrow{color:#FFB77A}
 .chcap h2{font-size:clamp(24px,3vw,34px);line-height:1.1;letter-spacing:-.025em;margin:4px 0 4px;font-weight:700}
 .chcap p{margin:0;font-size:14px;color:rgba(255,255,255,.8)}
@@ -132,9 +139,11 @@ CSS = r'''
 .cstats div{background:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-radius:12px;padding:8px 12px;min-width:96px}
 .cstats b{display:block;font-size:17px;font-weight:700;letter-spacing:-.015em;font-variant-numeric:tabular-nums}
 .cstats span{display:block;font-size:11.5px;color:rgba(255,255,255,.75)}
-.ctabs{display:flex;gap:2px;background:var(--fill);border-radius:10px;padding:2px;margin:14px auto 12px;width:max-content;max-width:100%;overflow-x:auto}
-.ctabs button{font:inherit;font-size:13px;font-weight:500;border:0;background:transparent;color:var(--ink);padding:0 14px;height:32px;border-radius:8px;cursor:pointer;white-space:nowrap;transition:background .2s var(--ease),box-shadow .2s var(--ease)}
-.ctabs button.on{background:#fff;box-shadow:0 1px 1px rgba(0,0,0,.04),0 3px 8px rgba(0,0,0,.12);font-weight:600}
+.ctabs{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:3;display:flex;gap:2px;border-radius:12px;padding:3px;max-width:calc(100% - 24px);overflow-x:auto;scrollbar-width:none;background:rgba(30,30,32,.42);-webkit-backdrop-filter:saturate(180%) blur(18px);backdrop-filter:saturate(180%) blur(18px);border:.5px solid rgba(255,255,255,.22)}
+.ctabs::-webkit-scrollbar,.cnav::-webkit-scrollbar{display:none}
+.ctabs button{font:inherit;font-size:13px;font-weight:500;border:0;background:transparent;color:rgba(255,255,255,.9);padding:0 14px;height:34px;border-radius:9px;cursor:pointer;white-space:nowrap;transition:background .2s var(--ease),color .2s,transform .16s var(--ease)}
+.ctabs button:hover{background:rgba(255,255,255,.12)}
+.ctabs button.on{background:#fff;color:var(--ink);font-weight:600}
 .ctabs button:active{transform:scale(.97)}
 .cpane{display:none}.cpane.on{display:block;animation:fpin .22s var(--ease)}
 @keyframes fpin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
@@ -196,7 +205,7 @@ CSS = r'''
 .csrc{text-align:center;font-size:11.5px;color:var(--mute2);margin:12px 0 0}
 .cdiv{display:flex;align-items:center;gap:16px;margin:28px 0 0;color:var(--mute);font-size:13px;font-weight:600}
 .cdiv::before,.cdiv::after{content:"";flex:1;height:.5px;background:var(--line)}
-@media (max-width:900px){.chero{height:360px}.chcap{flex-direction:column;align-items:flex-start;padding:60px 16px 16px}.cstats{flex-wrap:wrap}.cgrid{grid-template-columns:1fr 1fr}.floors,.fpg,.bench,.legal,.hall{grid-template-columns:1fr}.bench article{grid-template-columns:1fr}.fstack{flex-direction:row;flex-wrap:wrap}.fl span{display:none}.hgrid img{height:140px}.ctabs{margin-left:0}}
+@media (max-width:900px){.chero{height:520px}.chcap{flex-direction:column;align-items:flex-start;padding:80px 16px 66px}.cpanes{padding:16px 14px 4px}.cnav,.ctabs{left:12px;transform:none;max-width:calc(100% - 24px)}.cstats{flex-wrap:wrap}.cgrid{grid-template-columns:1fr 1fr}.floors,.fpg,.bench,.legal,.hall{grid-template-columns:1fr}.bench article{grid-template-columns:1fr}.fstack{flex-direction:row;flex-wrap:wrap}.fl span{display:none}.hgrid img{height:140px}}
 @media print{.campus{display:none!important}}
 '''
 
