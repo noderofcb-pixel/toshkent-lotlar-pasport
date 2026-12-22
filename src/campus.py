@@ -60,7 +60,7 @@ def build():
     tabbar = ''.join(f'<button type="button" data-tab="{k}" class="{"on" if i==0 else ""}" role="tab" aria-selected="{"true" if i==0 else "false"}">{E(v)}</button>' for i, (k, v) in enumerate(tabs))
     return f'''<section class="campus" id="campus">
 <div class="wrap">
-<nav class="cnav"><a href="#campus" class="on" data-t="campus">Startap-kampus</a><a href="#lots" data-t="lots">Savdodagi lotlar</a></nav>
+<nav class="cnav"><a href="#campus" class="on" data-t="campus">Startap-kampus</a><a href="#ks" data-t="ks">Konstitutsiyaviy sud binosi</a><a href="#lots" data-t="lots">Savdodagi lotlar</a></nav>
 <div class="chero"><img src="{F['cover']}" alt="Aviasozlar saroyi startap-kampusi: umumiy ko'rinish">
 <div class="chcap"><div><span class="eyebrow">Konsepsiya</span><h2>Startap-kampus. Aviasozlar saroyi.</h2><p>Toshkent shahri, Yashnobod tumani, Aviasozlar ko'chasi, 28</p></div>
 <div class="cstats">
@@ -111,7 +111,6 @@ def build():
 
 </div>
 <p class="csrc">Manba: «Startap-kampus konsepsiyasi. Aviasozlar saroyi» taqdimoti (v16). Vizualizatsiyalar konseptual.</p>
-<div class="cdiv"><span>Savdoga chiqarilgan lotlar</span></div>
 </div>
 </section>'''
 
@@ -202,9 +201,9 @@ CSS = r'''
 '''
 
 JS = r'''
-document.querySelectorAll('.ctabs button').forEach(b=>b.onclick=()=>{const k=b.dataset.tab;
- document.querySelectorAll('.ctabs button').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-selected',on)});
- document.querySelectorAll('.cpane').forEach(p=>p.classList.toggle('on',p.dataset.tab===k));});
+document.querySelectorAll('.ctabs button').forEach(b=>b.onclick=()=>{const k=b.dataset.tab,s=b.closest('section');
+ s.querySelectorAll('.ctabs button').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-selected',on)});
+ s.querySelectorAll('.cpane').forEach(p=>p.classList.toggle('on',p.dataset.tab===k));});
 document.querySelectorAll('.cnav a').forEach(a=>a.addEventListener('click',e=>{const el=document.getElementById(a.dataset.t);if(!el)return;e.preventDefault();el.scrollIntoView({behavior:'smooth',block:'start'});history.replaceState(null,'','#'+a.dataset.t);}));
 document.querySelectorAll('.fl').forEach(b=>b.onclick=()=>{const f=b.dataset.f;
  document.querySelectorAll('.fl').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});
