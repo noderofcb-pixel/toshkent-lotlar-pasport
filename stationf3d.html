@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Station F — 3D tur</title>
+<style>
+:root{--ink:#1d1d1f;--mute:#6e6e73;--ease:cubic-bezier(.23,1,.32,1)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#e9ecef;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,sans-serif;color:var(--ink);overflow:hidden}
+#c{position:fixed;inset:0;display:block;outline:none}
+.top{position:fixed;left:16px;top:14px;right:16px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}
+.brand{background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-radius:14px;padding:10px 14px;box-shadow:0 2px 12px rgba(0,0,0,.08);pointer-events:auto}
+.brand b{display:block;font-size:16px;letter-spacing:-.01em}
+.brand span{font-size:12px;color:var(--mute)}
+.tools{display:flex;gap:6px;pointer-events:auto}
+.tools button{font:inherit;font-size:12.5px;font-weight:500;border:0;height:32px;padding:0 12px;border-radius:999px;background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 2px 10px rgba(0,0,0,.08);cursor:pointer;color:var(--ink);transition:transform .16s var(--ease),background .2s}
+.tools button.on{background:#1d1d1f;color:#fff}
+.tools button:active,.stops button:active{transform:scale(.97)}
+.card{position:fixed;left:16px;bottom:72px;width:min(360px,calc(100% - 32px));background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-radius:16px;padding:14px 16px;box-shadow:0 6px 24px rgba(0,0,0,.12);transition:opacity .25s var(--ease),transform .25s var(--ease)}
+.card.hide{opacity:0;transform:translateY(6px)}
+.card .eb{font-size:11.5px;font-weight:600;color:#BF4800;text-transform:uppercase;letter-spacing:.04em}
+.card h3{margin:3px 0 6px;font-size:18px;letter-spacing:-.015em}
+.card p{margin:0;font-size:13px;line-height:1.45;color:#3a3a3c}
+.card .kv{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.card .kv span{font-size:12px;background:rgba(0,0,0,.05);border-radius:999px;padding:3px 9px}
+.card .kv b{font-variant-numeric:tabular-nums}
+.stops{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:2px;background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);padding:3px;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.1);max-width:calc(100% - 24px);overflow-x:auto}
+.stops button{font:inherit;font-size:12.5px;font-weight:500;border:0;background:transparent;height:34px;padding:0 13px;border-radius:9px;cursor:pointer;white-space:nowrap;color:var(--ink)}
+.stops button.on{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.06),0 3px 10px rgba(0,0,0,.12);font-weight:600}
+.lbl{font-size:12px;font-weight:700;letter-spacing:.06em;color:#fff;background:rgba(29,29,31,.78);padding:4px 10px;border-radius:999px;white-space:nowrap;pointer-events:none;transform:translate(-50%,-50%)}
+.lbl.share{background:rgba(191,72,0,.9)}.lbl.create{background:rgba(0,113,227,.9)}.lbl.chill{background:rgba(36,138,61,.9)}
+.top,.card,.stops,.hint{z-index:5}
+.hint{position:fixed;right:16px;bottom:72px;font-size:11.5px;color:var(--mute);background:rgba(255,255,255,.6);padding:4px 9px;border-radius:8px}
+.load{position:fixed;inset:0;display:grid;place-items:center;font-size:14px;color:var(--mute)}
+@media (max-width:640px){.card{bottom:64px;padding:11px 13px}.card h3{font-size:16px}.hint{display:none}.brand span{display:none}}
+@media (prefers-reduced-motion:reduce){.card{transition:none}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div class="load" id="load">3D model yuklanmoqda…</div>
+<canvas id="c" tabindex="0" aria-label="Station F binosining 3D modeli"></canvas>
+<div class="top">
+<div class="brand"><b>Station F · 3D tur</b><span>Parij, Halle Freyssinet · sxematik model</span></div>
+<div class="tools"><button id="auto" type="button">▶ Avtotur</button><button id="roof" type="button" class="on">Tom</button></div>
+</div>
+<div class="card" id="card"><div class="eb" id="ceb"></div><h3 id="ch"></h3><p id="cp"></p><div class="kv" id="ckv"></div></div>
+<div class="stops" id="stops" role="tablist" aria-label="Tur nuqtalari"></div>
+<div class="hint">Sichqoncha: aylantirish · g'ildirak: yaqinlashtirish</div>
+
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {CSS2DRenderer, CSS2DObject} from 'three/addons/renderers/CSS2DRenderer.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+
+// ---------- Hall dimensions (metres) ----------
+const L = 310, W = 58, NAVE = W / 3;           // three parallel naves
+const SPRING = 7.5, RISE = 6.5;                 // arch springing height and rise (crown ~14 m)
+const X0 = -L / 2;
+// zones along the length (schematic split)
+const Z_SHARE = [X0, X0 + 70], Z_CREATE = [X0 + 70, X0 + 240], Z_CHILL = [X0 + 240, X0 + L];
+
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({canvas, antialias: true, powerPreference: 'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xdfe6ee);
+scene.fog = new THREE.Fog(0xdfe6ee, 260, 700);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+const camera = new THREE.PerspectiveCamera(42, 1, 0.5, 2000);
+const labelR = new CSS2DRenderer();
+labelR.domElement.style.cssText = 'position:fixed;inset:0;pointer-events:none';
+document.body.appendChild(labelR.domElement);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.dampingFactor = .08;
+controls.maxPolarAngle = Math.PI * .495; controls.minDistance = 6; controls.maxDistance = 650;
+
+// ---------- lights ----------
+scene.add(new THREE.HemisphereLight(0xffffff, 0xb9b2a6, 1.1));
+const sun = new THREE.DirectionalLight(0xfff3e0, 1.6); sun.position.set(-120, 220, 140); scene.add(sun);
+
+// ---------- materials ----------
+const M = {
+  ground: new THREE.MeshStandardMaterial({color: 0xcfd5d0, roughness: 1}),
+  plaza: new THREE.MeshStandardMaterial({color: 0xe7e2d8, roughness: .95}),
+  floor: new THREE.MeshStandardMaterial({color: 0xbfbab2, roughness: .8}),
+  concrete: new THREE.MeshStandardMaterial({color: 0xdad6cf, roughness: .85}),
+  shell: new THREE.MeshStandardMaterial({color: 0xe9e6e0, roughness: .9, side: THREE.DoubleSide, transparent: true, opacity: .92}),
+  sky: new THREE.MeshPhysicalMaterial({color: 0xcfe8ff, roughness: .1, transmission: .6, transparent: true, opacity: .45, side: THREE.DoubleSide}),
+  glass: new THREE.MeshPhysicalMaterial({color: 0x9fd0ff, roughness: .08, metalness: 0, transparent: true, opacity: .32, side: THREE.DoubleSide}),
+  frame: new THREE.MeshStandardMaterial({color: 0x2b2f36, roughness: .5, metalness: .4}),
+  desk: new THREE.MeshStandardMaterial({color: 0xf4f1ea, roughness: .7}),
+  wood: new THREE.MeshStandardMaterial({color: 0xb7814f, roughness: .7}),
+  red: new THREE.MeshStandardMaterial({color: 0xd2492a, roughness: .6}),
+  seat: new THREE.MeshStandardMaterial({color: 0xbf4800, roughness: .7}),
+  green: new THREE.MeshStandardMaterial({color: 0x4f8f4a, roughness: .9}),
+  trunk: new THREE.MeshStandardMaterial({color: 0x6b5440, roughness: 1}),
+  wagon: new THREE.MeshStandardMaterial({color: 0x2f5d50, roughness: .6, metalness: .2}),
+  share: new THREE.MeshStandardMaterial({color: 0xf2c29e, roughness: .9}),
+  create: new THREE.MeshStandardMaterial({color: 0xb5d2ef, roughness: .9}),
+  chill: new THREE.MeshStandardMaterial({color: 0xbcdcb6, roughness: .9}),
+};
+
+// ---------- ground & plaza ----------
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1000), M.ground); ground.rotation.x = -Math.PI / 2; ground.position.y = -.05; scene.add(ground);
+const plaza = new THREE.Mesh(new THREE.PlaneGeometry(L + 40, 40), M.plaza); plaza.rotation.x = -Math.PI / 2; plaza.position.set(0, 0, W / 2 + 22); scene.add(plaza);
+const plaza2 = new THREE.Mesh(new THREE.PlaneGeometry(L + 40, 18), M.plaza); plaza2.rotation.x = -Math.PI / 2; plaza2.position.set(0, 0, -W / 2 - 11); scene.add(plaza2);
+
+// zone floors
+function zoneFloor([a, b], mat) { const m = new THREE.Mesh(new THREE.BoxGeometry(b - a, .2, W), mat); m.position.set((a + b) / 2, .1, 0); scene.add(m); }
+zoneFloor(Z_SHARE, M.share); zoneFloor(Z_CREATE, M.create); zoneFloor(Z_CHILL, M.chill);
+
+// ---------- structure: columns, arches, vault shell, skylights ----------
+const roof = new THREE.Group(); scene.add(roof);
+const BAY = 6.2;
+const nBays = Math.floor(L / BAY);
+// columns
+const colG = new THREE.BoxGeometry(.6, SPRING, .6);
+const lines = [-W / 2, -W / 2 + NAVE, -W / 2 + 2 * NAVE, W / 2];
+const cols = new THREE.InstancedMesh(colG, M.concrete, (nBays + 1) * lines.length);
+let ci = 0; const tmp = new THREE.Object3D();
+for (let i = 0; i <= nBays; i++) for (const z of lines) { tmp.position.set(X0 + i * BAY, SPRING / 2, z); tmp.updateMatrix(); cols.setMatrixAt(ci++, tmp.matrix); }
+scene.add(cols);
+// arch rib (thin prestressed concrete arch) — one geometry instanced along all naves
+const archPts = [];
+for (let k = 0; k <= 32; k++) { const t = Math.PI * k / 32; archPts.push(new THREE.Vector3(0, Math.sin(t) * RISE, -Math.cos(t) * NAVE / 2)); }
+const ribG = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(archPts), 48, .22, 6, false);
+const ribs = new THREE.InstancedMesh(ribG, M.concrete, (nBays + 1) * 3);
+let ri = 0;
+for (let i = 0; i <= nBays; i++) for (let n = 0; n < 3; n++) { tmp.position.set(X0 + i * BAY, SPRING, -W / 2 + NAVE * (n + .5)); tmp.updateMatrix(); ribs.setMatrixAt(ri++, tmp.matrix); }
+roof.add(ribs);
+// vault shell with zenithal skylight strip (gap around the crown)
+function vault(zc, t0, t1, mat) {
+  const seg = 24, g = new THREE.BufferGeometry(), pos = [], idx = [];
+  for (let s = 0; s <= seg; s++) {
+    const t = t0 + (t1 - t0) * s / seg;
+    const y = SPRING + Math.sin(t) * RISE, z = zc - Math.cos(t) * NAVE / 2;
+    pos.push(X0, y, z, X0 + L, y, z);
+  }
+  for (let s = 0; s < seg; s++) { const a = s * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+  return new THREE.Mesh(g, mat);
+}
+for (let n = 0; n < 3; n++) {
+  const zc = -W / 2 + NAVE * (n + .5);
+  roof.add(vault(zc, 0, Math.PI * .42, M.shell));
+  roof.add(vault(zc, Math.PI * .42, Math.PI * .58, M.sky));   // overhead (zenithal) light
+  roof.add(vault(zc, Math.PI * .58, Math.PI, M.shell));
+}
+// lateral awnings (cantilevered canopies that counterbalance the thin vault)
+for (const s of [-1, 1]) {
+  const aw = new THREE.Mesh(new THREE.BoxGeometry(L, .35, 6), M.concrete);
+  aw.position.set(0, SPRING - .3, s * (W / 2 + 3)); aw.rotation.x = s * .12; roof.add(aw);
+}
+// gable glass end walls
+for (const s of [-1, 1]) {
+  const gw = new THREE.Mesh(new THREE.PlaneGeometry(W, SPRING + RISE), M.glass); gw.rotation.y = Math.PI / 2; gw.position.set(s * L / 2, (SPRING + RISE) / 2, 0); scene.add(gw);
+}
+// side glazing (lower walls)
+for (const s of [-1, 1]) { const sw = new THREE.Mesh(new THREE.PlaneGeometry(L, SPRING), M.glass); sw.position.set(0, SPRING / 2, s * W / 2); scene.add(sw); }
+
+// ---------- CREATE zone: glass "container" meeting boxes, desks ----------
+const boxG = new THREE.BoxGeometry(6, 3, 3.2);
+const edgeG = new THREE.EdgesGeometry(boxG);
+const boxes = [], edges = new THREE.Group(); scene.add(edges);
+const pods = [];
+for (let x = Z_CREATE[0] + 8; x < Z_CREATE[1] - 6; x += 9) {
+  for (const z of [-W / 2 + 3, W / 2 - 3, -NAVE / 2 - 1.8, NAVE / 2 + 1.8]) {
+    pods.push([x, 1.7, z]); if ((Math.round(x) % 2) === 0) pods.push([x, 4.75, z]);   // two-level stacks
+  }
+}
+const podMesh = new THREE.InstancedMesh(boxG, M.glass, pods.length);
+pods.forEach((p, i) => { tmp.position.set(...p); tmp.updateMatrix(); podMesh.setMatrixAt(i, tmp.matrix); const e = new THREE.LineSegments(edgeG, new THREE.LineBasicMaterial({color: 0x24303d})); e.position.set(...p); edges.add(e); });
+scene.add(podMesh);
+// desk islands in the naves
+const deskG = new THREE.BoxGeometry(3.2, .75, 1.6);
+const desks = [];
+for (let x = Z_CREATE[0] + 6; x < Z_CREATE[1] - 4; x += 4.6)
+  for (const z of [-NAVE - 4, -NAVE + 1, NAVE - 1, NAVE + 4, -2.5, 2.5]) desks.push([x, .55, z]);
+const deskMesh = new THREE.InstancedMesh(deskG, M.desk, desks.length);
+desks.forEach((p, i) => { tmp.position.set(...p); tmp.updateMatrix(); deskMesh.setMatrixAt(i, tmp.matrix); });
+scene.add(deskMesh);
+
+// ---------- SHARE zone: auditorium, event forum, maker space ----------
+const aud = new THREE.Group(); scene.add(aud);
+const audBase = new THREE.Mesh(new THREE.BoxGeometry(26, 6, 22), M.concrete); audBase.position.set(X0 + 20, 3, -W / 2 + 13); aud.add(audBase);
+for (let r = 0; r < 9; r++) { const step = new THREE.Mesh(new THREE.BoxGeometry(18, .45, 1.1), M.seat); step.position.set(X0 + 20, 6.3 + r * .45, -W / 2 + 6 + r * 1.2); aud.add(step); }
+const screen = new THREE.Mesh(new THREE.BoxGeometry(14, 5, .3), M.frame); screen.position.set(X0 + 20, 9, -W / 2 + 18.5); aud.add(screen);
+// forum stage + seating in open nave
+const stage = new THREE.Mesh(new THREE.BoxGeometry(12, .6, 6), M.wood); stage.position.set(X0 + 45, .5, 0); scene.add(stage);
+const chairG = new THREE.BoxGeometry(.5, .9, .5);
+const chairs = [];
+for (let r = 0; r < 8; r++) for (let c = -7; c <= 7; c++) chairs.push([X0 + 36 - r * 1.3, .55, c * 1.1]);
+const chairM = new THREE.InstancedMesh(chairG, M.red, chairs.length); chairs.forEach((p, i) => { tmp.position.set(...p); tmp.updateMatrix(); chairM.setMatrixAt(i, tmp.matrix); }); scene.add(chairM);
+// maker space workbenches
+for (let i = 0; i < 6; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(4, .9, 1.4), M.wood); b.position.set(X0 + 38 + i * 5, .6, W / 2 - 8); scene.add(b); }
+
+// ---------- CHILL zone: restaurant, train wagons, bars ----------
+for (let i = 0; i < 3; i++) {
+  const wag = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.BoxGeometry(22, 3.6, 3), M.wagon); body.position.y = 2.4; wag.add(body);
+  const win = new THREE.Mesh(new THREE.BoxGeometry(20, 1.1, 3.05), M.glass); win.position.y = 2.9; wag.add(win);
+  const roofW = new THREE.Mesh(new THREE.BoxGeometry(22.2, .35, 3.2), M.frame); roofW.position.y = 4.35; wag.add(roofW);
+  wag.position.set(Z_CHILL[0] + 18 + i * 1, 0, -W / 2 + 6 + i * NAVE); wag.rotation.y = 0; scene.add(wag);
+}
+const tableG = new THREE.CylinderGeometry(.6, .6, .75, 16);
+const tables = [];
+for (let x = Z_CHILL[0] + 34; x < Z_CHILL[1] - 4; x += 3.6) for (let z = -W / 2 + 4; z < W / 2 - 3; z += 3.4) if (Math.abs(z) > 2) tables.push([x, .5, z]);
+const tableM = new THREE.InstancedMesh(tableG, M.wood, tables.length); tables.forEach((p, i) => { tmp.position.set(...p); tmp.updateMatrix(); tableM.setMatrixAt(i, tmp.matrix); }); scene.add(tableM);
+for (const z of [-NAVE / 2 - 3, NAVE / 2 + 3]) { const bar = new THREE.Mesh(new THREE.BoxGeometry(18, 1.1, 1.4), M.wood); bar.position.set(Z_CHILL[0] + 12, .65, z); scene.add(bar); }
+
+// ---------- trees (interior planters and outside) ----------
+const crownG = new THREE.IcosahedronGeometry(1, 1), trunkG = new THREE.CylinderGeometry(.15, .2, 1, 6);
+const trees = [];
+for (let x = X0 + 10; x < -X0; x += 14) { trees.push([x, W / 2 + 12, 3.2]); trees.push([x + 7, W / 2 + 34, 3.6]); trees.push([x + 3, -W / 2 - 16, 3]); }
+for (let x = Z_CREATE[0] + 12; x < Z_CHILL[1] - 10; x += 22) trees.push([x, 0, 1.6]);
+const crowns = new THREE.InstancedMesh(crownG, M.green, trees.length), trunks = new THREE.InstancedMesh(trunkG, M.trunk, trees.length);
+trees.forEach(([x, z, s], i) => {
+  tmp.position.set(x, s * 1.5, z); tmp.scale.set(s, s, s); tmp.updateMatrix(); crowns.setMatrixAt(i, tmp.matrix);
+  tmp.position.set(x, s * .55, z); tmp.scale.set(1, s * 1.1, 1); tmp.updateMatrix(); trunks.setMatrixAt(i, tmp.matrix); tmp.scale.set(1, 1, 1);
+});
+scene.add(crowns, trunks);
+
+// ---------- labels ----------
+function label(text, cls, x, y, z) { const d = document.createElement('div'); d.className = 'lbl ' + cls; d.textContent = text; const o = new CSS2DObject(d); o.position.set(x, y, z); scene.add(o); return o; }
+label('SHARE', 'share', (Z_SHARE[0] + Z_SHARE[1]) / 2, SPRING + RISE + 4, 0);
+label('CREATE', 'create', (Z_CREATE[0] + Z_CREATE[1]) / 2, SPRING + RISE + 4, 0);
+label('CHILL', 'chill', (Z_CHILL[0] + Z_CHILL[1]) / 2, SPRING + RISE + 4, 0);
+label('Parvis Alan Turing', '', 0, 1.5, W / 2 + 24);
+
+// ---------- tour stops ----------
+const STOPS = [
+  {k: 'ov', t: "Umumiy ko'rinish", eb: 'Parij, 13-okrug', h: 'Halle Freyssinet → Station F',
+   p: "1927–1929-yillarda muhandis Eugène Freyssinet qurgan oldindan zo'riqtirilgan temir-beton yuk omborini Wilmotte & Associés startap-kampusga aylantirgan. Kampus 2017-yil 29-iyunda ochilgan.",
+   kv: [['310 × 58 m', "o'lchami"], ['34 000 m²', 'maydoni'], ['3', 'parallel nef'], ['1 000+', 'startap']],
+   pos: [-40, 150, 250], tgt: [25, 0, -10]},
+  {k: 'share', t: 'Share', eb: 'Zona 1', h: 'Share — tadbirlar va hamkorlar',
+   p: "Tadbirlar, hamkorlar va tashqi mehmonlar uchun ochiq qism: auditoriya, forum sahnasi, prototiplash (maker) maydoni va servislar.",
+   kv: [['Auditoriya', ''], ['Forum', ''], ['Maker space', '']],
+   pos: [X0 + 70, 20, 40], tgt: [X0 + 28, 4, -4]},
+  {k: 'create', t: 'Create', eb: 'Zona 2', h: 'Create — startaplar ish joylari',
+   p: "Binoning markaziy qismi faqat rezidentlar uchun: ochiq stollar va ikki qavatli shisha uchrashuv xonalari. Kampusda 3 000 ga yaqin ish o'rni bor.",
+   kv: [['~3 000', "ish o'rni"], ['20+', 'xalqaro dastur'], ['Faqat rezidentlar', '']],
+   pos: [X0 + 110, 14, 22], tgt: [X0 + 160, 3, 0]},
+  {k: 'chill', t: 'Chill', eb: 'Zona 3', h: 'Chill — ovqatlanish va dam olish',
+   p: "Restoranlar, bar va dam olish maydoni hammaga ochiq; zal ichida qayta jihozlangan temir yo'l vagonlari joylashgan. Chill zonasi 2018-yilda ochilgan.",
+   kv: [['3 500–4 000 m²', 'maydoni'], ['2', 'restoran'], ['24/7', 'bar']],
+   pos: [X0 + 225, 16, 30], tgt: [X0 + 265, 3, 0]},
+  {k: 'in', t: 'Nef ichidan', eb: 'Arxitektura', h: "Ingichka beton arkalar va yuqoridan yorug'lik",
+   p: "Uch parallel nef ingichka oldindan zo'riqtirilgan beton arkalar bilan yopilgan. Tepa (zenital) va yon oynalar zalni tabiiy yorug'lik bilan to'ldiradi; ship balandligi 12–16 m.",
+   kv: [['12–16 m', 'ship balandligi'], ['1927–1929', 'qurilgan'], ['2012', 'tarixiy yodgorlik']],
+   pos: [X0 + 120, 3.2, -NAVE], tgt: [X0 + 200, 8, -NAVE]},
+];
+const stopsEl = document.getElementById('stops');
+STOPS.forEach((s, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = s.t; b.role = 'tab'; b.onclick = () => { stopAuto(); go(i); }; stopsEl.appendChild(b); });
+const card = document.getElementById('card');
+let cur = -1, anim = null;
+const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+function go(i) {
+  cur = i; const s = STOPS[i];
+  [...stopsEl.children].forEach((b, j) => { b.classList.toggle('on', j === i); b.setAttribute('aria-selected', j === i); });
+  card.classList.add('hide');
+  setTimeout(() => {
+    document.getElementById('ceb').textContent = s.eb; document.getElementById('ch').textContent = s.h; document.getElementById('cp').textContent = s.p;
+    document.getElementById('ckv').innerHTML = s.kv.map(([a, b]) => `<span><b>${a}</b>${b ? ' ' + b : ''}</span>`).join('');
+    card.classList.remove('hide');
+  }, 200);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  anim = {t0: performance.now(), d: reduce ? 1 : 2600, p0: camera.position.clone(), q0: controls.target.clone(), p1: new THREE.Vector3(...s.pos), q1: new THREE.Vector3(...s.tgt)};
+  roofBtnSync(s.k === 'in' || s.k === 'ov');
+}
+// roof toggle (cut-away to see the interior from above)
+const roofBtn = document.getElementById('roof');
+let roofOn = true;
+function setRoof(v) { roofOn = v; roof.visible = v; roofBtn.classList.toggle('on', v); }
+function roofBtnSync(wantRoof) { setRoof(wantRoof); }
+roofBtn.onclick = () => setRoof(!roofOn);
+// auto tour
+const autoBtn = document.getElementById('auto');
+let autoT = null;
+function stopAuto() { clearInterval(autoT); autoT = null; autoBtn.classList.remove('on'); autoBtn.textContent = '▶ Avtotur'; }
+autoBtn.onclick = () => {
+  if (autoT) return stopAuto();
+  autoBtn.classList.add('on'); autoBtn.textContent = '❚❚ Pauza';
+  go((cur + 1) % STOPS.length); autoT = setInterval(() => go((cur + 1) % STOPS.length), 7000);
+};
+controls.addEventListener('start', () => { anim = null; stopAuto(); });
+
+// ---------- render loop ----------
+function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); labelR.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+camera.position.set(-330, 230, 360); controls.target.set(0, 0, 0);
+go(0);
+document.getElementById('load').remove();
+renderer.setAnimationLoop(now => {
+  if (anim) {
+    const k = Math.min(1, (now - anim.t0) / anim.d), e = ease(k);
+    camera.position.lerpVectors(anim.p0, anim.p1, e); controls.target.lerpVectors(anim.q0, anim.q1, e);
+    if (k >= 1) anim = null;
+  }
+  controls.update(); renderer.render(scene, camera); labelR.render(scene, camera);
+});
+window.__sf = {go, STOPS};
+</script>
+</body>
+</html>

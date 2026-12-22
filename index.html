@@ -284,6 +284,15 @@ figcaption{font-size:12px;color:var(--mute2);padding:8px 2px 0}
 @media (max-width:900px){.chero{height:360px}.chcap{flex-direction:column;align-items:flex-start;padding:60px 16px 16px}.cstats{flex-wrap:wrap}.cgrid{grid-template-columns:1fr 1fr}.floors,.fpg,.bench,.legal,.hall{grid-template-columns:1fr}.bench article{grid-template-columns:1fr}.fstack{flex-direction:row;flex-wrap:wrap}.fl span{display:none}.hgrid img{height:140px}.ctabs{margin-left:0}}
 @media print{.campus{display:none!important}}
 
+.sf{padding-top:36px}
+.sfh{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:12px}
+.sfh h2{font-size:28px;letter-spacing:-.02em;margin:2px 0 4px}
+.sfh p{margin:0;font-size:14px;color:var(--mute);max-width:640px}
+.sfo{font-size:13px;font-weight:600;color:var(--blue,#0071E3);white-space:nowrap}
+.sfw{border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--sh1);background:#e9ecef;height:min(620px,72vh)}
+.sfi{width:100%;height:100%;border:0;display:block}
+@media (max-width:760px){.sfh{flex-direction:column;align-items:flex-start}.sfw{height:520px}}
+
 
 /* PASPORT_11 */
 .xs{margin-top:36px}.xhd{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:14px}
@@ -311,7 +320,7 @@ figcaption{font-size:12px;color:var(--mute2);padding:8px 2px 0}
 <body id="top">
 <section class="campus" id="campus">
 <div class="wrap">
-<nav class="cnav"><a href="#campus" class="on" data-t="campus">Startap-kampus</a><a href="#lots" data-t="lots">Savdodagi lotlar</a></nav>
+<nav class="cnav"><a href="#campus" class="on" data-t="campus">Startap-kampus</a><a href="#sf3d" data-t="sf3d">Station F 3D tur</a><a href="#lots" data-t="lots">Savdodagi lotlar</a></nav>
 <div class="chero"><img src="campus_img/cover.jpg" alt="Aviasozlar saroyi startap-kampusi: umumiy ko'rinish">
 <div class="chcap"><div><span class="eyebrow">Konsepsiya</span><h2>Startap-kampus. Aviasozlar saroyi.</h2><p>Toshkent shahri, Yashnobod tumani, Aviasozlar ko'chasi, 28</p></div>
 <div class="cstats">
@@ -389,6 +398,13 @@ figcaption{font-size:12px;color:var(--mute2);padding:8px 2px 0}
 
 </div>
 <p class="csrc">Manba: «Startap-kampus konsepsiyasi. Aviasozlar saroyi» taqdimoti (v16). Vizualizatsiyalar konseptual.</p>
+</div>
+</section><section class="campus sf" id="sf3d">
+<div class="wrap">
+<div class="sfh"><div><span class="eyebrow">Xorijiy tajriba · Parij</span><h2>Station F — 3D tur</h2>
+<p>Dunyodagi eng yirik startap-kampus: Halle Freyssinet binosi, 310 × 58 m, 34 000 m². Share, Create va Chill zonalari bo'ylab tur.</p></div><a class="sfo" href="stationf3d.html" target="_blank" rel="noopener">To'liq ekranda ochish ↗</a></div>
+<div class="sfw"><iframe class="sfi" src="stationf3d.html" title="Station F 3D tur" loading="lazy" allowfullscreen></iframe></div>
+<p class="csrc">Sxematik model: o'lchamlar va zonalar ochiq manbalar (Wilmotte & Associés, Station F, Architizer) asosida; ichki jihozlar shartli. 3D uchun internet kerak (three.js).</p>
 <div class="cdiv"><span>Savdoga chiqarilgan lotlar</span></div>
 </div>
 </section>
