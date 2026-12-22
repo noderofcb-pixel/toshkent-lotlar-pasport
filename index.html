@@ -284,6 +284,16 @@ figcaption{font-size:12px;color:var(--mute2);padding:8px 2px 0}
 @media (max-width:900px){.chero{height:360px}.chcap{flex-direction:column;align-items:flex-start;padding:60px 16px 16px}.cstats{flex-wrap:wrap}.cgrid{grid-template-columns:1fr 1fr}.floors,.fpg,.bench,.legal,.hall{grid-template-columns:1fr}.bench article{grid-template-columns:1fr}.fstack{flex-direction:row;flex-wrap:wrap}.fl span{display:none}.hgrid img{height:140px}.ctabs{margin-left:0}}
 @media print{.campus{display:none!important}}
 
+.ks{padding-top:36px}
+.ksg img{grid-column:1/-1;height:auto!important;aspect-ratio:auto}
+.ksl{list-style:none;margin:6px 0 14px;padding:0;display:grid;gap:6px}
+.ksl li{display:grid;grid-template-columns:24px 1fr auto;column-gap:10px;align-items:baseline;font-size:14px}
+.ksl .kn{width:22px;height:22px;border-radius:50%;background:var(--fill);font-size:12px;font-weight:600;display:grid;place-items:center}
+.ksl b{font-variant-numeric:tabular-nums}
+.ksl em{grid-column:2/-1;font-style:normal;font-size:12px;color:var(--mute)}
+.ksm{width:100%;border-radius:12px;display:block}
+.lcard a{color:var(--blue,#0071E3)}
+
 
 /* PASPORT_11 */
 .xs{margin-top:36px}.xhd{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:14px}
@@ -311,7 +321,7 @@ figcaption{font-size:12px;color:var(--mute2);padding:8px 2px 0}
 <body id="top">
 <section class="campus" id="campus">
 <div class="wrap">
-<nav class="cnav"><a href="#campus" class="on" data-t="campus">Startap-kampus</a><a href="#lots" data-t="lots">Savdodagi lotlar</a></nav>
+<nav class="cnav"><a href="#campus" class="on" data-t="campus">Startap-kampus</a><a href="#ks" data-t="ks">Konstitutsiyaviy sud binosi</a><a href="#lots" data-t="lots">Savdodagi lotlar</a></nav>
 <div class="chero"><img src="campus_img/cover.jpg" alt="Aviasozlar saroyi startap-kampusi: umumiy ko'rinish">
 <div class="chcap"><div><span class="eyebrow">Konsepsiya</span><h2>Startap-kampus. Aviasozlar saroyi.</h2><p>Toshkent shahri, Yashnobod tumani, Aviasozlar ko'chasi, 28</p></div>
 <div class="cstats">
@@ -389,6 +399,56 @@ figcaption{font-size:12px;color:var(--mute2);padding:8px 2px 0}
 
 </div>
 <p class="csrc">Manba: «Startap-kampus konsepsiyasi. Aviasozlar saroyi» taqdimoti (v16). Vizualizatsiyalar konseptual.</p>
+</div>
+</section><section class="campus ks" id="ks">
+<div class="wrap">
+<div class="chero"><img src="ks_img/facade.jpg" alt="Konstitutsiyaviy sud binosi, Islom Karimov ko'chasi 41/1 (2026)">
+<div class="chcap"><div><span class="eyebrow">Yangi obyekt</span><h2>Konstitutsiyaviy sud binosi.</h2><p>Toshkent shahri, Islom Karimov ko'chasi, 41/1 · Anhor kanali bo'yi</p></div>
+<div class="cstats">
+<div><b>1964</b><span>qurilgan yili</span></div>
+<div><b>7 qavat</b><span>ma'muriy blok</span></div>
+<div><b>624 m</b><span>metro «Kosmonavtlar»</span></div>
+<div><b>622 m</b><span>eng yaqin OTM</span></div></div></div></div>
+
+<div class="ctabs" role="tablist" aria-label="Obyekt bo'limlari"><button type="button" data-tab="ks-ov" class="on" role="tab" aria-selected="true">Umumiy ko&#x27;rinish</button><button type="button" data-tab="ks-hist" class="" role="tab" aria-selected="false">Tarix va arxitektura</button><button type="button" data-tab="ks-loc" class="" role="tab" aria-selected="false">Joylashuv</button><button type="button" data-tab="ks-legal" class="" role="tab" aria-selected="false">Maqomi</button></div>
+<div class="cpanes">
+
+<div class="cpane on" data-tab="ks-ov"><div class="crail" aria-label="Suratlar">
+<figure><img loading="lazy" src="ks_img/facade.jpg" alt="Bosh fasad, Islom Karimov ko'chasidan"><figcaption>Bosh fasad, Islom Karimov ko'chasidan (2026)</figcaption></figure>
+<figure><img loading="lazy" src="ks_img/avenue.jpg" alt="Islom Karimov ko'chasi, Toshkent Siti tomon"><figcaption>Islom Karimov ko'chasi, Toshkent Siti tomon (2026)</figcaption></figure>
+<figure><img loading="lazy" src="ks_img/hist1964.jpg" alt="Bino 1960-yillarda"><figcaption>Ma'muriy blok va majlislar zali, 1960-yillar</figcaption></figure>
+<figure><img loading="lazy" src="ks_img/sat.jpg" alt="Sun'iy yo'ldosh surati"><figcaption>Sun'iy yo'ldosh surati</figcaption></figure>
+</div></div>
+
+<div class="cpane" data-tab="ks-hist"><div class="hall">
+<div class="htxt"><h4>Sovet modernizmi namunasi</h4>
+<p>Sobiq O'zbekiston Kommunistik partiyasi Markaziy Qo'mitasi binosi 1964-yilda O'zSSRning 40 yilligiga bag'ishlab qurilgan. Bino Islom Karimov prospekti bo'ylab, Anhor bo'yidagi eski qal'a devori ustida joylashgan.</p>
+<ul class="hfun">
+<li>Yetti qavatli ma'muriy blok va pastroq majlislar zali korpusi; ikkalasi 2-qavatdagi shisha o'tish yo'lagi bilan tutashgan</li>
+<li>Me'morlar: V. Berezin, Yu. Xaldeyev, A. Feynleyb, S. Ishanxo'jayev, R. Bleze, Yu. Zakirov; muhandislar: E. Lenneshmidt, A. Asanov</li>
+<li>Sovet davrida 6-qavatda Sh. Rashidovning ish xonasi joylashgan</li>
+<li>Mustaqillikning dastlabki yillarida — I. Karimovning ish joyi (Oqsaroy qurilgunga qadar) va Prezident apparati</li>
+<li>Hozir — Konstitutsiyaviy sud; 60 yildan ortiq vaqt davomida tashqi ko'rinishi deyarli o'zgarmagan</li></ul></div>
+<div class="hgrid ksg"><img loading="lazy" src="ks_img/hist1964.jpg" alt="Bino 1960-yillarda"></div>
+</div></div>
+
+<div class="cpane" data-tab="ks-loc"><div class="legal">
+<div class="lcard"><h5>Eng yaqin metro bekatlari</h5><ol class="ksl"><li><span class="kn">1</span><span class="kt">Kosmonavtlar</span><b>624 m</b><em>~10 daq. piyoda</em></li><li><span class="kn">2</span><span class="kt">O&#x27;zbekiston</span><b>702 m</b><em>~11 daq. piyoda</em></li><li><span class="kn">3</span><span class="kt">Mustaqillik maydoni</span><b>957 m</b><em>~16 daq. piyoda</em></li></ol>
+<h5>Eng yaqin oliy ta'lim muassasalari</h5><ol class="ksl"><li><span class="kn">1</span><span class="kt">Botir Zokirov nomidagi estrada san&#x27;ati instituti</span><b>622 m</b><em>~10 daq. piyoda</em></li><li><span class="kn">2</span><span class="kt">Toshkent davlat iqtisodiyot universiteti</span><b>1 015 m</b><em>~16 daq. piyoda</em></li><li><span class="kn">3</span><span class="kt">Toshkent davlat yuridik universiteti</span><b>1 380 m</b><em>~22 daq. piyoda</em></li></ol>
+<p class="cnote">To'g'ri chiziq bo'yicha masofa; piyoda vaqti ×1,3 koeffitsiyent bilan hisoblangan. Koordinatalar: 41.310224, 69.261488. <a href="https://yandex.uz/maps/-/CXhJJDlk" target="_blank" rel="noopener">Yandex Xaritada ochish</a></p></div>
+<div class="lcard"><img class="ksm" loading="lazy" src="ks_img/ctx.jpg" alt="Joylashuv xaritasi: obyekt, metro va OTMlar">
+<p class="cnote">Qizil — obyekt; ko'k 1–3 — metro; yashil 4–6 — OTM. Qo'shnilar: Strategik islohotlar agentligi, Prezident apparati ishlar boshqarmasi, Tashqi ishlar vazirligi, Anhor kanali va Ilmiy-ma'rifiy majmua.</p></div>
+</div></div>
+
+<div class="cpane" data-tab="ks-legal"><div class="legal">
+<div class="lcard"><h5>Manzil</h5><p>Toshkent shahri, Islom Karimov ko'chasi, 41/1. OpenStreetMap ma'lumotiga ko'ra — Yakkasaroy tumani, Yunus Rajabiy MFY hududi.</p>
+<h5>Hozirgi foydalanuvchi</h5><p>O'zbekiston Respublikasi Konstitutsiyaviy sudi. Bino majmuasining qolgan qismida boshqa davlat tashkilotlari joylashgan.</p></div>
+<div class="lcard"><h5>Huquqiy asos</h5><p>Prezidentning 2025-yil 19-dekabrdagi «Konstitutsiyaviy sud faoliyatini yanada takomillashtirish va zamonaviy raqamli texnologiyalarni joriy etishga doir chora-tadbirlar to'g'risida»gi farmoni: Vazirlar Mahkamasi 2026-yil 1-martgacha Konstitutsiyaviy sudni alohida binoga joylashtirish, uni rekonstruksiya qilish va jihozlash bo'yicha hukumat qarorini qabul qiladi.</p>
+<h5>Aniqlanishi kerak</h5><p>Yer uchastkasi va bino maydoni, kadastr raqami, balansda saqlovchi va bo'shatish muddati ochiq manbalarda e'lon qilinmagan — kadastr ko'chirmasi so'raladi.</p></div>
+</div></div>
+
+</div>
+<p class="csrc">Manbalar: Toshkent shahar hokimiyati sayti (tashkent.uz, «Konstitutsiyaviy sud binosi»), kun.uz (19.12.2025), Yandex Xaritalar (panorama 2026, xarita), OpenStreetMap.</p>
 <div class="cdiv"><span>Savdoga chiqarilgan lotlar</span></div>
 </div>
 </section>
@@ -3025,9 +3085,9 @@ document.querySelectorAll('.gal').forEach(g=>{const imgs=JSON.parse(g.dataset.im
 document.querySelectorAll('.pxs').forEach(st=>{const a=[...st.querySelectorAll('img')].map(x=>x.getAttribute('src'));st.querySelectorAll('img').forEach(im=>im.onclick=()=>{G=a;GL=a;gi=+im.dataset.i;show();lb.classList.add('on');});});
 document.querySelectorAll('.pxm img').forEach(im=>im.onclick=()=>{G=[im.src];GL=G;gi=0;show();lb.classList.add('on');});
 
-document.querySelectorAll('.ctabs button').forEach(b=>b.onclick=()=>{const k=b.dataset.tab;
- document.querySelectorAll('.ctabs button').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-selected',on)});
- document.querySelectorAll('.cpane').forEach(p=>p.classList.toggle('on',p.dataset.tab===k));});
+document.querySelectorAll('.ctabs button').forEach(b=>b.onclick=()=>{const k=b.dataset.tab,s=b.closest('section');
+ s.querySelectorAll('.ctabs button').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-selected',on)});
+ s.querySelectorAll('.cpane').forEach(p=>p.classList.toggle('on',p.dataset.tab===k));});
 document.querySelectorAll('.cnav a').forEach(a=>a.addEventListener('click',e=>{const el=document.getElementById(a.dataset.t);if(!el)return;e.preventDefault();el.scrollIntoView({behavior:'smooth',block:'start'});history.replaceState(null,'','#'+a.dataset.t);}));
 document.querySelectorAll('.fl').forEach(b=>b.onclick=()=>{const f=b.dataset.f;
  document.querySelectorAll('.fl').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});
