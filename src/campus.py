@@ -60,7 +60,7 @@ def build():
     tabbar = ''.join(f'<button type="button" data-tab="{k}" class="{"on" if i==0 else ""}" role="tab" aria-selected="{"true" if i==0 else "false"}">{E(v)}</button>' for i, (k, v) in enumerate(tabs))
     return f'''<section class="campus" id="campus">
 <div class="wrap">
-<nav class="cnav"><a href="#campus" class="on" data-t="campus">Startap-kampus</a><a href="#sf3d" data-t="sf3d">Station F 3D tur</a><a href="#lots" data-t="lots">Savdodagi lotlar</a></nav>
+<nav class="cnav"><a href="#campus" class="on" data-t="campus">Startap-kampus</a><a href="#sf3d" data-t="sf3d">Station F virtual tur</a><a href="#lots" data-t="lots">Savdodagi lotlar</a></nav>
 <div class="chero"><img src="{F['cover']}" alt="Aviasozlar saroyi startap-kampusi: umumiy ko'rinish">
 <div class="chcap"><div><span class="eyebrow">Konsepsiya</span><h2>Startap-kampus. Aviasozlar saroyi.</h2><p>Toshkent shahri, Yashnobod tumani, Aviasozlar ko'chasi, 28</p></div>
 <div class="cstats">

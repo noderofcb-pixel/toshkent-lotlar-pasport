@@ -1,22 +1,19 @@
 """Station F 3D tour section: embeds stationf3d.html (iframe on the web, srcdoc offline)."""
-import html, os
+import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 def build():
-    if os.environ.get('WEB'):
-        frame = '<iframe class="sfi" src="stationf3d.html" title="Station F 3D tur" loading="lazy" allowfullscreen></iframe>'
-        full = '<a class="sfo" href="stationf3d.html" target="_blank" rel="noopener">To\'liq ekranda ochish ↗</a>'
-    else:
-        doc = open(os.path.join(HERE, '..', 'stationf3d.html'), encoding='utf-8').read()
-        frame = f'<iframe class="sfi" srcdoc="{html.escape(doc)}" title="Station F 3D tur" loading="lazy" allowfullscreen></iframe>'
-        full = ''
+    live = 'https://noderofcb-pixel.github.io/toshkent-lotlar-pasport/stationf_tour.html'
+    src = 'stationf_tour.html' if os.environ.get('WEB') else live
+    frame = f'<iframe class="sfi" src="{src}" title="Station F virtual tur" loading="lazy" allowfullscreen></iframe>'
+    full = f'<a class="sfo" href="{src}" target="_blank" rel="noopener">To\'liq ekranda ochish ↗</a>'
     return f'''<section class="campus sf" id="sf3d">
 <div class="wrap">
-<div class="sfh"><div><span class="eyebrow">Xorijiy tajriba · Parij</span><h2>Station F — 3D tur</h2>
-<p>Dunyodagi eng yirik startap-kampus: Halle Freyssinet binosi, 310 × 58 m, 34 000 m². Share, Create va Chill zonalari bo'ylab tur.</p></div>{full}</div>
+<div class="sfh"><div><span class="eyebrow">Xorijiy tajriba · Parij</span><h2>Station F — virtual tur</h2>
+<p>Dunyodagi eng yirik startap-kampus (Halle Freyssinet, 310 × 58 m, 34 000 m²): 5 nuqtali 360° tur, haqiqiy fotosuratlar, video turlar va 3D sxema.</p></div>{full}</div>
 <div class="sfw">{frame}</div>
-<p class="csrc">Sxematik model: o'lchamlar va zonalar ochiq manbalar (Wilmotte & Associés, Station F, Architizer) asosida; ichki jihozlar shartli. 3D uchun internet kerak (three.js).</p>
+<p class="csrc">360° panoramalar Wikimedia Commons'dagi erkin litsenziyali suratlar asosida Higgsfield (AI) yordamida chizilgan — haqiqiy panorama emas. Fotolar: Wikimedia Commons (CC BY / CC BY-SA, mualliflar tur ichida ko'rsatilgan). Videolar: YouTube. Tur uchun internet kerak.</p>
 <div class="cdiv"><span>Savdoga chiqarilgan lotlar</span></div>
 </div>
 </section>'''
