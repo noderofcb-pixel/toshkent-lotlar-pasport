@@ -61,7 +61,7 @@ def build():
     return f'''<section class="campus" id="campus">
 <div class="wrap">
 <div class="cbox">
-<div class="chero"><nav class="cnav"><a href="#campus" class="on" data-t="campus">Startap-kampus</a><a href="#sf3d" data-t="sf3d">Station F</a><a href="#ti3d" data-t="ti3d">Terminal Istanbul</a><a href="#lots" data-t="lots">Savdodagi lotlar</a></nav><img src="{F['cover']}" alt="Aviasozlar saroyi startap-kampusi: umumiy ko'rinish">
+<div class="chero"><nav class="cnav"><a href="#campus" class="on" data-t="campus">Startap-kampus</a><a href="#eco" data-t="eco">Barqarorlik</a><a href="#sf3d" data-t="sf3d">Station F</a><a href="#ti3d" data-t="ti3d">Terminal Istanbul</a><a href="#lots" data-t="lots">Savdodagi lotlar</a></nav><img src="{F['cover']}" alt="Aviasozlar saroyi startap-kampusi: umumiy ko'rinish">
 <div class="chcap"><div><span class="eyebrow">Konsepsiya</span><h2>Startap-kampus. Aviasozlar saroyi.</h2><p>Toshkent shahri, Yashnobod tumani, Aviasozlar ko'chasi, 28</p></div>
 <div class="cstats">
 <div><b>2,16 ga</b><span>yer uchastkasi</span></div>
