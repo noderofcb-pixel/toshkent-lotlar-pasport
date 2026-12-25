@@ -6,24 +6,18 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 def build():
     live = 'https://noderofcb-pixel.github.io/toshkent-lotlar-pasport/stationf_tour.html'
     src = 'stationf_tour.html' if os.environ.get('WEB') else live
-    src2 = 'terminal_istanbul_tour.html' if os.environ.get('WEB') else live.replace('stationf_tour', 'terminal_istanbul_tour')
-    frame2 = f'<iframe class="sfi" src="{src2}" title="Terminal Istanbul virtual tur" loading="lazy" allowfullscreen></iframe>'
-    full2 = f'<a class="sfo" href="{src2}" target="_blank" rel="noopener">To\'liq ekranda ochish ↗</a>'
     slides = [
         ('sf3d', 'Station F', 'Parij', "Station F — virtual tur",
          "Dunyodagi eng yirik startap-kampus (Halle Freyssinet, 310 × 58 m, 34 000 m²): 5 nuqtali 360° tur, haqiqiy fotosuratlar, video turlar va 3D sxema.",
          src, "360° panoramalar Wikimedia Commons'dagi erkin litsenziyali suratlar asosida Higgsfield (AI) yordamida chizilgan — haqiqiy panorama emas. Fotolar: Wikimedia Commons (CC BY / CC BY-SA). Videolar: YouTube."),
-        ('ti3d', 'Terminal Istanbul', 'Istanbul', "Terminal Istanbul — virtual tur",
-         "Sobiq Atatürk aeroporti terminallari o'rnida 200 000 m² dan ortiq startap-kampus: birinchi bosqich (5 000 m²) 2026-yil avgustida ochilgan, to'liq ishga tushirish — 2027-yil.",
-         src2, "Kampus hali to'liq qurilmagan: 360° panoramalar hozirgi terminal suratlari asosida Higgsfield (AI) chizgan konsept. Ma'lumotlar: Turkiya Sanoat va texnologiya vazirligi (Daily Sabah/AA, 02.08.2026). Videolar: YouTube."),
     ]
     tabs = ''.join(f'<button type="button" role="tab" data-i="{i}" aria-selected="{"true" if i==0 else "false"}" class="{"on" if i==0 else ""}">{n}</button>' for i,(k,n,*_) in enumerate(slides))
     sl = ''.join(f'''<div class="tsl{" on" if i==0 else ""}" data-k="{k}" role="tabpanel" aria-label="{t}">
 <div class="sfh"><div><span class="eyebrow">Xorijiy tajriba · {city}</span><h2>{t}</h2><p>{d}</p></div><a class="sfo" href="{u}" target="_blank" rel="noopener">To'liq ekranda ochish ↗</a></div>
 <div class="sfw"><iframe class="sfi" {"src" if i==0 else "data-src"}="{u}" title="{t}" loading="lazy" allowfullscreen></iframe></div></div>''' for i,(k,n,city,t,d,u,note) in enumerate(slides))
-    return f'''<section class="campus sf" id="tours"><span class="tanc" id="sf3d"></span><span class="tanc" id="ti3d"></span>
+    return f'''<section class="campus sf" id="tours"><span class="tanc" id="sf3d"></span>
 <div class="wrap">
-<div class="tbar"><div class="ttabs" role="tablist" aria-label="Xorijiy kampuslar">{tabs}</div>
+<div class="tbar"{" hidden" if len(slides)<2 else ""}><div class="ttabs" role="tablist" aria-label="Xorijiy kampuslar">{tabs}</div>
 <div class="tnav"><span id="tpos">1 / {len(slides)}</span><button type="button" class="tb" data-d="-1" aria-label="Oldingi">‹</button><button type="button" class="tb" data-d="1" aria-label="Keyingi">›</button></div></div>
 <div class="tview"><div class="ttrack">{sl}</div></div>
 </div>
@@ -37,7 +31,7 @@ bs.forEach((b,j)=>b.onclick=()=>go(j));s.querySelectorAll('.tb').forEach(b=>b.on
 let x0=null;s.querySelector('.sfh')&&s.querySelector('.tview').addEventListener('touchstart',e=>{{if(e.target.closest('iframe'))return;x0=e.touches[0].clientX}},{{passive:true}});
 s.querySelector('.tview').addEventListener('touchend',e=>{{if(x0===null)return;const d=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(d)>60)go(cur+(d<0?1:-1))}},{{passive:true}});
 const pick=h=>{{const j=sls.findIndex(x=>'#'+x.dataset.k===h);if(j>=0)go(j)}};
-document.querySelectorAll('a[href="#sf3d"],a[href="#ti3d"]').forEach(a=>a.addEventListener('click',()=>pick(a.getAttribute('href'))));
+document.querySelectorAll('a[href="#sf3d"]').forEach(a=>a.addEventListener('click',()=>pick(a.getAttribute('href'))));
 addEventListener('hashchange',()=>pick(location.hash));pick(location.hash);}})();
 </script>'''
 
@@ -45,6 +39,7 @@ addEventListener('hashchange',()=>pick(location.hash));pick(location.hash);}})()
 CSS = r'''
 .sf{padding-top:28px;position:relative}
 .tanc{position:absolute;top:0}
+.tbar[hidden]{display:none}
 .tbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
 .ttabs{display:flex;gap:2px;background:var(--fill);border-radius:10px;padding:2px}
 .ttabs button{font:inherit;font-size:13px;font-weight:500;border:0;background:transparent;color:var(--ink);padding:0 16px;height:34px;border-radius:8px;cursor:pointer;white-space:nowrap;transition:background .2s}

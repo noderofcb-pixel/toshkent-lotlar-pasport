@@ -11,7 +11,7 @@ def img(name):
         return 'data:image/jpeg;base64,' + base64.b64encode(f.read()).decode()
 
 NAV = ('<nav class="cnav"><a href="#tsc" class="on" data-t="tsc">TSC konsepsiya</a><a href="#campus" data-t="campus">Aviasozlar saroyi</a>'
-       '<a href="#sf3d" data-t="sf3d">Station F</a><a href="#ti3d" data-t="ti3d">Terminal Istanbul</a><a href="#acc" data-t="acc">Akseleratorlar</a><a href="#lots" data-t="lots">Savdodagi lotlar</a></nav>')
+       '<a href="#sf3d" data-t="sf3d">Station F</a><a href="#acc" data-t="acc">Akseleratorlar</a><a href="#lots" data-t="lots">Savdodagi lotlar</a></nav>')
 
 BLD = [
  ('A', "Shimoliy korpus", '100 × 12 m', '6', '≈7 200 m²', "Kovorking, akseleratorlar, startap va venchur fond ofislari", "1-qavat qabul va ochiq kovorking · 2-qavat kovorking · 3-qavat akselerator va inkubatorlar · 4–5-qavat startap ofislari · 6-qavat venchur fondlar · tomda shisha «focus» paviloni"),
@@ -39,8 +39,7 @@ ENERGY = [
 
 def build():
     W = os.environ.get('WEB')
-    m3d = 'kampus3d.html?v=c' if W else LIVE + 'kampus3d.html?v=c'
-    tabs = [('viz', 'Vizualizatsiya'), ('cmp', 'Avval / keyin'), ('m3d', '3D model'), ('bld', 'Binolar'), ('cap', "Sig'im"), ('en', 'Energiya')]
+    tabs = [('viz', 'Vizualizatsiya'), ('cmp', 'Avval / keyin'), ('bld', 'Binolar'), ('cap', "Sig'im"), ('en', 'Energiya')]
     tabbar = ''.join(f'<button type="button" data-tab="{k}" class="{"on" if i==0 else ""}" role="tab" aria-selected="{"true" if i==0 else "false"}">{E(v)}</button>' for i, (k, v) in enumerate(tabs))
     full = (lambda n: 'tsc_img/' + n + '.jpg') if W else (lambda n: LIVE + 'tsc_img/' + n + '.jpg')
     viz = ''.join(f'<figure class="tv{" big" if i==0 else ""}"><img src="{img("g_"+n if i==0 else "g_"+n+"_t")}" alt="{E(t)}" loading="lazy" data-i="{i}" data-full="{full("g_"+n)}"><figcaption><b>{E(t)}</b>{E(c)}</figcaption></figure>' for i, (n, t, c) in enumerate(GAL))
@@ -62,8 +61,6 @@ def build():
 <div class="cpane on" data-tab="viz"><div class="tvg">{viz}</div><p class="t3n">Vizualizatsiyalar konseptual. Rasmni bosing — to'liq o'lchamda, ← → bilan varaqlang.</p></div>
 <div class="cpane" data-tab="cmp"><div class="tcb">{cbtn}</div>
 <div class="tcmp" style="--at:50%"><img class="tc0" src="{img('c_'+c0+'_concept')}" alt="Konsepsiya"><div class="tct"><img class="tc1" src="{img('c_'+c0+'_now')}" alt="Mavjud holat"></div><div class="tcl"><span>‹ ›</span></div><em class="l">Mavjud holat</em><em class="r">Konsepsiya</em><input type="range" min="0" max="100" value="50" aria-label="Avval va keyin"></div></div>
-<div class="cpane" data-tab="m3d"><div class="t3d"><iframe data-src="{m3d}" title="Kampus 3D modeli" loading="lazy" allowfullscreen></iframe></div>
-<p class="t3n">Aylantiring, binoni bosing, «Mavjud / Konsepsiya / Loyiha» va «Kun / Tun» rejimlarini almashtiring, «Yurish» bilan ichkariga kiring. <a href="{m3d}" target="_blank" rel="noopener">To'liq ekranda ochish ↗</a></p></div>
 <div class="cpane" data-tab="bld"><table class="ttab"><thead><tr><th></th><th>Bino va vazifasi</th><th>O'lcham</th><th>Qavat</th><th>Maydon</th></tr></thead><tbody>{rows}</tbody></table>
 <p class="t3n">O'tish yo'laklari: A–D 17 × 5 m (yer sathida), A–B tunnel 10 × 3 m. Maydonlar tashqi o'lcham × qavatlar bo'yicha taxminiy.</p></div>
 <div class="cpane" data-tab="cap"><div class="tkg">{cap}</div><p class="t3n">Ko'k raqamlar — maqsadli ko'rsatkichlar (1-tahrirdan); erishish muddati va hisob-kitobi belgilanishi lozim.</p></div>
@@ -79,8 +76,7 @@ addEventListener('keydown',e=>{{if(!lb.classList.contains('on'))return;if(e.key=
 const C={cjs},cm=s.querySelector('.tcmp'),r=cm.querySelector('input');
 r.oninput=()=>cm.style.setProperty('--at',r.value+'%');
 s.querySelectorAll('.tcb button').forEach(b=>b.onclick=()=>{{s.querySelectorAll('.tcb button').forEach(x=>x.classList.toggle('on',x===b));const n=b.dataset.c;
-cm.querySelector('.tc0').src=C?C[n][1]:'tsc_img/c_'+n+'_concept.jpg';cm.querySelector('.tc1').src=C?C[n][0]:'tsc_img/c_'+n+'_now.jpg';}});
-s.querySelectorAll('.ctabs button').forEach(b=>b.addEventListener('click',()=>{{if(b.dataset.tab==='m3d'){{const f=s.querySelector('.t3d iframe');if(!f.src)f.src=f.dataset.src;}}}}));}})();
+cm.querySelector('.tc0').src=C?C[n][1]:'tsc_img/c_'+n+'_concept.jpg';cm.querySelector('.tc1').src=C?C[n][0]:'tsc_img/c_'+n+'_now.jpg';}});}})();
 </script>'''
 
 CSS = r'''
