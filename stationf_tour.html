@@ -56,11 +56,27 @@ html,body{margin:0;height:100%;background:#111;font-family:-apple-system,BlinkMa
 .lb.on{display:flex}.lb img{max-width:94vw;max-height:88vh;border-radius:8px}
 .lb button{position:absolute;top:14px;right:14px;font-size:22px;border:0;background:rgba(255,255,255,.15);color:#fff;width:40px;height:40px;border-radius:50%;cursor:pointer}
 @media (max-width:640px){.brand span{display:none}.tabs button{padding:0 9px}.card{bottom:78px;padding:10px 12px}.card h3{font-size:15px}.chips button{width:96px}}
+
+#vpk{background:#111}
+.pk{position:absolute;inset:56px 0 0;display:flex;flex-direction:column}
+.pkstage{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;padding:14px 64px 8px;touch-action:pan-y}
+.pkstage img{max-height:100%;max-width:100%;border-radius:6px;box-shadow:0 12px 40px rgba(0,0,0,.5);background:#fff;transition:opacity .2s}
+.pknav{position:absolute;top:50%;margin-top:-24px;width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:26px;cursor:pointer;transition:background .2s,transform .16s cubic-bezier(.23,1,.32,1)}
+.pknav:hover{background:rgba(255,255,255,.26)}.pknav:active{transform:scale(.94)}.pknav[disabled]{opacity:.25;pointer-events:none}
+.pkprev{left:10px}.pknext{right:10px}
+.pkbar{display:flex;align-items:center;gap:12px;padding:6px 14px 12px;color:rgba(255,255,255,.7);font-size:12.5px}
+.pkbar b{color:#fff;font-variant-numeric:tabular-nums}
+.pkthumbs{flex:1;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.pkthumbs::-webkit-scrollbar{display:none}
+.pkthumbs button{flex:none;width:44px;height:62px;padding:0;border:0;border-radius:4px;overflow:hidden;cursor:pointer;opacity:.5;outline:2px solid transparent;transition:opacity .2s}
+.pkthumbs button.on{opacity:1;outline-color:#fff}.pkthumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.pkbar small{white-space:nowrap;color:rgba(255,255,255,.5)}
+@media (max-width:640px){.pkstage{padding:10px 8px 6px}.pknav{display:none}.pkbar small{display:none}}
 </style>
 </head>
 <body>
 <div class="bar"><div class="brand"><b>Station F · virtual tur</b><span>Parij, Halle Freyssinet</span></div>
-<nav class="tabs" role="tablist"><button data-v="v360" class="on">360° tur</button><button data-v="vfoto">Fotolar</button><button data-v="vvid">Video</button><button data-v="vsx">3D sxema</button></nav></div>
+<nav class="tabs" role="tablist"><button data-v="v360" class="on">360° tur</button><button data-v="vfoto">Fotolar</button><button data-v="vvid">Video</button><button data-v="vsx">3D sxema</button><button data-v="vpk">Press kit</button></nav></div>
 
 <section class="view on" id="v360">
 <div id="pano"></div>
@@ -77,6 +93,10 @@ html,body{margin:0;height:100%;background:#111;font-family:-apple-system,BlinkMa
 <h2>Video turlar</h2><p class="sub">YouTube'dagi ochiq videolar. Video bosilgandan keyin yuklanadi.</p>
 <div class="vids" id="vids"></div></div></div></section>
 
+<section class="view" id="vpk"><div class="pk">
+<div class="pkstage"><button class="pknav pkprev" aria-label="Oldingi">‹</button><img id="pkimg" alt="STATION F Press Kit"><button class="pknav pknext" aria-label="Keyingi">›</button></div>
+<div class="pkbar"><b id="pkpos">1 / 26</b><div class="pkthumbs" id="pkthumbs"></div><small>© STATION F · Press Kit 2021</small></div>
+</div></section>
 <section class="view" id="vsx"><iframe id="sx" title="Station F 3D sxema" loading="lazy" data-src="stationf3d.html"></iframe></section>
 
 <div class="lb" id="lb"><img alt=""><button type="button" aria-label="Yopish">×</button></div>
@@ -129,11 +149,24 @@ lb.onclick=()=>lb.classList.remove('on');
 const VD=[['MIrpzXpUIyw','Touring Station F\'s massive startup campus','TechCrunch · 2017'],['GAjTqXRWizc','Inside the world\'s largest startup campus','CNBC International'],['7yeaQ2-LI6Q',"Inside Europe's Biggest Startup Campus",'Johannes Gemmingen · 2026'],['GjtIJRfiUxE','Inside STATION F: Top 40 Startups','STATION F (rasmiy kanal)']];
 document.getElementById('vids').innerHTML=VD.map(([id,t,c])=>`<div class="vid"><div class="vbox" data-id="${id}"><img loading="lazy" src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt=""></div><div class="vt">${t}<span>${c}</span></div></div>`).join('');
 document.getElementById('vids').addEventListener('click',e=>{const b=e.target.closest('.vbox');if(!b||b.querySelector('iframe'))return;b.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${b.dataset.id}?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="Video"></iframe>`;});
+
+// press kit slides
+const PKN=26,pkSrc=i=>'sf_img/pk/pk-'+String(i+1).padStart(2,'0')+'.jpg';let pkI=0,pkInit=false;
+const pkImg=document.getElementById('pkimg'),pkPos=document.getElementById('pkpos'),pkTh=document.getElementById('pkthumbs'),pkP=document.querySelector('.pkprev'),pkN=document.querySelector('.pknext');
+function pkGo(i){pkI=Math.max(0,Math.min(PKN-1,i));pkImg.src=pkSrc(pkI);pkPos.textContent=(pkI+1)+' / '+PKN;pkP.disabled=pkI===0;pkN.disabled=pkI===PKN-1;
+ [...pkTh.children].forEach((b,j)=>b.classList.toggle('on',j===pkI));const c=pkTh.children[pkI];if(c)c.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'});
+ if(pkI+1<PKN)new Image().src=pkSrc(pkI+1);}
+function pkStart(){if(pkInit)return;pkInit=true;pkTh.innerHTML=Array.from({length:PKN},(_,i)=>`<button aria-label="${i+1}-sahifa"><img loading="lazy" src="${pkSrc(i)}" alt=""></button>`).join('');
+ [...pkTh.children].forEach((b,j)=>b.onclick=()=>pkGo(j));pkGo(0);}
+pkP.onclick=()=>pkGo(pkI-1);pkN.onclick=()=>pkGo(pkI+1);
+addEventListener('keydown',e=>{if(!document.getElementById('vpk').classList.contains('on'))return;if(e.key==='ArrowRight')pkGo(pkI+1);if(e.key==='ArrowLeft')pkGo(pkI-1);});
+{let x0=null;const st=document.querySelector('.pkstage');st.addEventListener('touchstart',e=>x0=e.touches[0].clientX,{passive:true});st.addEventListener('touchend',e=>{if(x0===null)return;const d=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(d)>50)pkGo(pkI+(d<0?1:-1));},{passive:true});}
 // tabs
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===b.dataset.v));
  if(b.dataset.v==='vsx'){const f=document.getElementById('sx');if(!f.src)f.src=f.dataset.src;}
  if(b.dataset.v==='v360')viewer.resize();
+ if(b.dataset.v==='vpk')pkStart();
  document.querySelectorAll('.vbox iframe').forEach(f=>{if(b.dataset.v!=='vvid'){const p=f.parentNode;p.innerHTML=`<img src="https://i.ytimg.com/vi/${p.dataset.id}/hqdefault.jpg" alt="">`;}});});
 info('parvis');
 </script>
