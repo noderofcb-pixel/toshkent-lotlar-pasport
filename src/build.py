@@ -248,7 +248,7 @@ for k, v in {
     '%%OPTS%%': opts, '%%STROWS%%': strows, '%%STOPTS%%': stopts, '%%UPD%%': UPD, '%%NIMG%%': fnum(sum(len(S[l['lot']]['imgs']) for l in L)), '%%CARDS%%': ''.join(cards), '%%PASSPORTS%%': ''.join(passports), '%%DATE%%': today, '%%SHOWCASE%%': showcase,
 }.items():
     page = page.replace(k, v)
-import sys; sys.path.insert(0, HERE); import campus, sf, eco
-page = page.replace('%%CAMPUSCSS%%', campus.CSS + eco.CSS + sf.CSS).replace('%%CAMPUSJS%%', campus.JS).replace('%%CAMPUS%%', campus.build() + eco.build() + sf.build())
+import sys; sys.path.insert(0, HERE); import campus, sf, eco, acc, tsc
+page = page.replace('%%CAMPUSCSS%%', campus.CSS + eco.CSS + sf.CSS + acc.CSS + tsc.CSS).replace('%%CAMPUSJS%%', campus.JS).replace('%%CAMPUS%%', tsc.build() + campus.build() + eco.build() + sf.build() + acc.build())
 open(os.environ.get('OUT') or os.path.join(HERE, '..', 'index.html'), 'w').write(page)
 print(len(page))
